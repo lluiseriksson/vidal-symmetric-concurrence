@@ -41,24 +41,6 @@ jobs:
         run: |
           cd lean
           lake build
-          AUDIT_OUT="$(lake env lean VidalConcurrence/AuditAxioms.lean 2>&1)"
-          echo "$AUDIT_OUT"
-          python3 -c '
-import sys
-txt = sys.argv[1]
-for bad in ("Classical.choice", "sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler"):
-    if bad in txt:
-        raise SystemExit(f"Forbidden axiom detected: {bad}")
-lines = [l for l in txt.splitlines() if "depends on" in l or "does not depend on any axioms" in l]
-assert len(lines) == 21, f"Expected 21 audited theorems, got {len(lines)}"
-print(f"LEAN_CI_AUDIT_PASS ({len(lines)} theorems, axioms <= {{propext, Quot.sound}})")
-' "$AUDIT_OUT"
-          python3 -c '
-import glob, re
-for path in glob.glob("VidalConcurrence/*.lean"):
-    txt = open(path, encoding="utf-8").read()
-    for bad in (r"sorry", r"admit", r"native_decide"):
-        if re.search(bad, txt):
-            raise SystemExit(f"Forbidden token {bad} in {path}")
-print("LEAN_SOURCE_HYGIENE_PASS")
-'
+          lake env lean VidalConcurrence/AuditAxioms.lean > /tmp/audit.txt 2>&1
+          cat /tmp/audit.txt
+          python3 -c "import glob, re; txt=open('/tmp/audit.txt').read(); bad=[b for b in ('Classical.choice','sorryAx','Lean.ofReduceBool','Lean.trustCompiler') if b in txt]; assert not bad, bad; lines=[l for l in txt.splitlines() if 'depends on' in l or 'does not depend on any axioms' in l]; assert len(lines)==21, len(lines); srcs=[open(p).read() for p in glob.glob('VidalConcurrence/*.lean')]; assert not any(re.search(r'\b(sorry|admit|native_decide)\b', s) for s in srcs); print('LEAN_CI_AUDIT_PASS', len(lines))"
