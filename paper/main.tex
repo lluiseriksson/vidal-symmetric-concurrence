@@ -1,0 +1,955 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=green!45!black,
+  urlcolor=blue!55!black,
+  pdftitle={Exact O(D,C) Spectral Duality for Theta-Concurrence and Complete Resolution of Vidal's Symmetric-State Concurrence Conjecture},
+  pdfauthor={Lluis Eriksson}
+]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Lluis Eriksson}}
+\fancyhead[R]{\small\textsc{O(D,C) Spectral Duality and Vidal's Conjecture}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Herm}{\mathrm{Herm}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Orth}{\mathrm{O}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+\newcommand{\ketbra}[2]{\lvert #1 \rangle\langle #2 \rvert}
+\newcommand{\bn}{\mathbf{n}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\ba}{\mathbf{a}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bS}{\mathbf{S}}
+\newcommand{\bsigma}{\boldsymbol{\sigma}}
+
+\title{\textbf{Exact $\Orth(D,\mathbb{C})$ Spectral Duality for $\Theta$-Concurrence and Complete Resolution of Vidal's Symmetric-State Concurrence Conjecture}}
+\author{Lluis Eriksson}
+\date{December 18, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+In 2006, Julien Vidal conjectured (\textit{Phys.\ Rev.\ A} \textbf{73}, 062318, Eq.\ (17)) that the two-qubit Wootters concurrence of every permutation-symmetric $N$-qubit state supported on the maximal-spin subspace $\Sym^N(\mathbb{C}^2)$ equals $\max\{0, \max_{\bn \in S^2} \cC_{\bn}\}$, where $\cC_{\bn}$ is an explicit functional of the first and second collective spin moments $\langle S_{\bn}\rangle$ and $\langle S_{\bn}^2\rangle$ along a unit axis $\bn \in S^2$, and further observed numerically that the unclipped maximum $\max_{\bn \in S^2}\cC_{\bn}$ matches the signed Wootters difference $\sqrt{\lambda_1} - \sqrt{\lambda_2} - \sqrt{\lambda_3}$.
+We prove this conjecture unconditionally in its strong unclipped form for all $N \ge 2$ and all pure or mixed states in $\cD(\Sym^N(\mathbb{C}^2))$, and embed it in a universal all-dimension spectral duality for Uhlmann's $\Theta$-concurrence.
+
+Our core engine is an elementary spectral theorem for the complex orthogonal group $\Orth(D,\mathbb{C})$ in every finite dimension $D \ge 2$ (Theorem~\ref{thm:odc-spectral}): for $J_1 := 2\be_1\be_1^T - I_D$ and every $K \in \Orth(D,\mathbb{C})$, the real symmetric matrix $\RePart(K^\dagger J_1 K)$ has simple largest eigenvalue $\gamma_1 = +1$ and all remaining eigenvalues $\gamma_2, \dots, \gamma_D \le -1$, giving $\Tr(K^\dagger J_1 K) \le 2 - D \le 0$.
+Combined with Autonne-Takagi factorization and a sign-preserving interior perturbation for rank-deficient boundary states, this yields an exact unclipped variational duality in every dimension $D \ge 2$ (Theorem~\ref{thm:uhlmann-duality}): $\sup_{G \in \SO(D,\mathbb{C})} \Tr(\rho\, G^\dagger J_1 G) = \mu_1(\rho) - \sum_{j=2}^D \mu_j(\rho)$ for every $\rho \in \cD(\mathbb{C}^D)$.
+Specializing to $D = 4$ gives an $\SL(2,\mathbb{C}) \times \SL(2,\mathbb{C})$ duality for arbitrary two-qubit states, while specializing to $D = 3$ via the double cover $\SL(2,\mathbb{C}) \twoheadrightarrow \SO(3,\mathbb{C})$ and the global orbit identity $\{F^\dagger \sigma_z F : F \in \SL(2,\mathbb{C})\} = \{H \in \Herm_2(\mathbb{C}) : \det H = -1\}$ resolves Vidal's conjecture completely (Theorem~\ref{thm:vidal}), proving operationally that every symmetric two-qubit state admits a collective $U(1)$ dephasing axis preserving its exact Wootters concurrence.
+
+From an exact $D=3$ sum-of-squares deficit identity we further obtain a complete five-class classification of the optimal-axis locus $\cN^*(\rho) \subset S^2$ across all ranks and boundary Jordan forms (Theorem~\ref{thm:axes}), including the exact antipodal geodesic arcs $|\sin\alpha| \le \tan(\pi/4 - \theta)$ for pure entangled states $\cos\theta\ket{00}+\sin\theta\ket{11}$ ($\theta \in (0,\pi/4]$), strict uniqueness for all generic and rank-2 Jordan states, and full-sphere constancy on the $\SL(2,\mathbb{C})$-orbit of $I_3/3$.
+Finally, we extend the analysis to arbitrary permutation-invariant $N$-qubit mixed states with nonzero singlet weight $p_s \in [0,1]$ (Theorem~\ref{thm:pi-general}): we prove the exact shift $\max_{\bn}\cC_{\bn} = \mu_1 - \mu_2 - \mu_3 + p_s$, derive the exact triplet-dominated formula $\max\{0, \max_{\bn}\cC_{\bn} - 2p_s\}$, exhibit false-positive entanglement witnesses on separable Werner states for $p_s \in (1/4, 1/2]$, and construct an explicit all-$N$ ($N \ge 2$) singlet-dominated family with exact concurrence $2/(N(N-1))$ on which the triplet-corrected branch vanishes and the uncorrected formula overestimates concurrence by a factor $N-1$ for every $N \ge 3$.
+All algebraic cores are independently audited by zero-float exact symbolic verification, 60-digit \texttt{mpmath} checks, adversarial \texttt{pytest} controls, and a pure-\texttt{Init} Lean 4.36.0 formalization of 21 theorems using only standard axioms in $\{\mathrm{propext}, \mathrm{Quot.sound}\}$.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Pairwise entanglement in permutation-symmetric ensembles of $N$ spin-$1/2$ particles plays a central role in quantum many-body physics, collective spin models, and quantum metrology.
+Because every pair of spins in a symmetric state shares the same two-qubit reduced density operator $\rho_{12}$, its entanglement is completely quantified by the Wootters concurrence $C(\rho_{12})$ \cite{HillWootters1997,Wootters1998}, which governs scaling laws across quantum phase transitions in the Lipkin-Meshkov-Glick and Dicke models and links directly to experimentally accessible collective spin squeezing \cite{WangMolmer2002,WangSanders2003,MaWangSunNori2011}.
+
+For an $N$-qubit state $\varrho$ supported on the $(N+1)$-dimensional completely symmetric subspace $\Sym^N(\mathbb{C}^2)$ (characterized by maximal total spin $\bS^2 = \frac{N}{2}(\frac{N}{2}+1)$, where $\bS = \frac{1}{2}\sum_{i=1}^N \bsigma^{(i)}$), the two-qubit reduced density matrix $\rho_{12}$ is supported on the three-dimensional triplet subspace $\Sym^2(\mathbb{C}^2)$.
+Building on the spin-squeezing separability criterion of Korbicz, Cirac, and Lewenstein \cite{Korbicz2005,Korbicz2006}, Julien Vidal \cite{Vidal2006} introduced for each unit vector $\bn \in S^2$ the collective-observable functional
+\begin{equation}\label{eq:vidal-Cn-def}
+\cC_{\bn}(\varrho) := \frac{1}{2N(N-1)}\left(N^2 - 4\langle S_{\bn}^2\rangle - \sqrt{\bigl[N(N-2) + 4\langle S_{\bn}^2\rangle\bigr]^2 - \bigl[4(N-1)\langle S_{\bn}\rangle\bigr]^2}\right),
+\end{equation}
+where $S_{\bn} := \bn \cdot \bS$, and showed that $C(\rho_{12}) = \max\{0, \cC_y, \cC_z\}$ for parity-symmetric real states and $C(\rho_{12}) = \max\{0, \cC_y\}$ for a restricted subclass of real parity-breaking states.
+On the basis of numerical sampling over random complex symmetric states and agreement with the Korbicz-Cirac-Lewenstein entanglement threshold $\cC_{\bn} > 0$, Vidal formulated the following conjecture \cite[Eq.\ (17)]{Vidal2006}, later highlighted as open in the review of G\"uhne and T\'oth \cite[Section 4.4]{GuhneToth2009}:
+\begin{quote}
+\textbf{Vidal's Conjecture (\textit{Phys.\ Rev.\ A} \textbf{73}, 062318, 2006).}
+\textit{For every $N \ge 2$ and every symmetric $N$-qubit state $\varrho \in \cD(\Sym^N(\mathbb{C}^2))$, the two-qubit concurrence of $\rho_{12} = \Tr_{3\dots N}(\varrho)$ satisfies}
+\begin{equation}\label{eq:vidal-conj}
+C(\rho_{12}) = \max\Bigl\{0,\; \max_{\bn \in S^2} \cC_{\bn}(\varrho)\Bigr\}.
+\end{equation}
+\end{quote}
+Vidal also remarked immediately after \eqref{eq:vidal-conj} that his numerical tests over random complex symmetric states satisfied the stronger unclipped equality $\max_{\bn \in S^2}\cC_{\bn}(\varrho) = \sqrt{\lambda_1} - \sqrt{\lambda_2} - \sqrt{\lambda_3}$ (with $\lambda_4 = 0$ on $\Sym^2(\mathbb{C}^2)$), where $\lambda_1 \ge \lambda_2 \ge \lambda_3 \ge 0$ are the eigenvalues of $\rho_{12}\tilde{\rho}_{12}$ and $\tilde{\rho}_{12} = (\sigma_y \otimes \sigma_y)\rho_{12}^*(\sigma_y \otimes \sigma_y)$.
+
+\subsection*{Summary of Main Results}
+
+In this paper we resolve Vidal's conjecture completely and unconditionally in its strong unclipped form for all $N \ge 2$, explain its geometric origin via a universal $\Orth(D,\mathbb{C})$ spectral duality valid in every finite dimension $D \ge 2$, classify the optimal-axis set $\cN^*(\rho) \subset S^2$ across all ranks and normal forms, and establish the exact behavior for general permutation-invariant $N$-qubit mixed states outside $\Sym^N(\mathbb{C}^2)$.
+Specifically, our five main theorems establish the following unified picture.
+
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+\item \textbf{Universal $\Orth(D,\mathbb{C})$ Spectral Real-Part Theorem (Theorem~\ref{thm:odc-spectral}).}
+For every integer $D \ge 2$, every complex orthogonal matrix $K \in \Orth(D,\mathbb{C})$ ($K^T K = I_D$), and $J_1 := 2\be_1\be_1^T - I_D$, the real symmetric matrix $\RePart(K^\dagger J_1 K)$ has exact largest eigenvalue $\gamma_1 = +1$ (of multiplicity $1$) and all remaining eigenvalues $\gamma_2, \dots, \gamma_D \le -1$.
+Consequently $\Tr(K^\dagger J_1 K) \le 2 - D \le 0$.
+In $D=2$, $\Spec(\RePart(K^\dagger J_1 K)) = \{+1,-1\}$ identically; in $D=3$, writing the Cartan decomposition $K = O_1 B(\eta) O_2$ with $\bx = O_1^T \be_1$ and $x_3 = \cos\theta$, we obtain the exact spectrum
+\[
+\Spec\bigl(\RePart(K^\dagger J_1 K)\bigr) = \bigl\{+1,\; -(1+\delta),\; -(1+\delta)\bigr\}, \qquad \delta = 2\sinh^2\eta\cos^2\theta \ge 0,
+\]
+yielding an exact nonnegative sum-of-squares deficit formula.
+
+\item \textbf{All-Dimension $\SO(D,\mathbb{C})$ Duality for Uhlmann $\Theta$-Concurrence (Theorem~\ref{thm:uhlmann-duality}).}
+For every $D \ge 2$, every antiunitary involution $\Theta$ on $\mathbb{C}^D$ ($\Theta^2 = I$), and every density matrix $\rho \in \cD(\mathbb{C}^D)$ of any rank $1 \le r \le D$ (entangled or separable) with ordered Uhlmann singular values $\mu_1(\rho) \ge \dots \ge \mu_D(\rho) \ge 0$ (the square roots of eigenvalues of $\rho\Theta\rho\Theta$),
+\[
+\sup_{G \in \SO(D,\mathbb{C})} \Tr\bigl(\rho\, G^\dagger J_1 G\bigr) = \mu_1(\rho) - \sum_{j=2}^D \mu_j(\rho),
+\]
+so Uhlmann's $\Theta$-concurrence \cite{Uhlmann2000} satisfies $C_\Theta(\rho) = \max\{0, \sup_{G \in \SO(D,\mathbb{C})} \Tr(\rho\, G^\dagger J_1 G)\}$.
+Attainment for full-rank $\rho > 0$ follows from Autonne-Takagi factorization; boundary rank-deficient states are handled without case-by-case Jordan classification by a two-line interior perturbation exploiting $\Tr(G_\varepsilon^\dagger J_1 G_\varepsilon) \le 2 - D \le 0$.
+At $D=4$ in the Hill-Wootters magic basis, this yields an exact $\SL(2,\mathbb{C}) \times \SL(2,\mathbb{C})$ duality for arbitrary (not necessarily symmetric) two-qubit states (Corollary~\ref{cor:d4-magic}).
+
+\item \textbf{Complete Resolution of Vidal's Conjecture (Theorem~\ref{thm:vidal}).}
+In the real spin-1 Cartesian basis of $\Sym^2(\mathbb{C}^2) \cong \mathbb{C}^3$, the Wootters spin-flip is entrywise complex conjugation, the double cover $\SL(2,\mathbb{C}) \twoheadrightarrow \SO(3,\mathbb{C})$ acts via $F \mapsto F \otimes F$, and $-\sigma_z \otimes \sigma_z|_{\Sym^2(\mathbb{C}^2)}$ coincides with $J_1$.
+Combining the AM-GM variational identity $\cC_{\bn}(\varrho) = \sup_{t > 0}(-\Tr[\rho_{12}(H_{\bn,t}\otimes H_{\bn,t})])$ with the global orbit equality $\{F^\dagger \sigma_z F : F \in \SL(2,\mathbb{C})\} = \{H \in \Herm_2(\mathbb{C}) : \det H = -1\} = \{H_{\bn,t} : \bn \in S^2, t > 0\}$ and compactness of $S^2$, Theorem~\ref{thm:uhlmann-duality} at $D=3$ proves the strong unclipped identity
+\[
+\max_{\bn \in S^2} \cC_{\bn}(\varrho) = \mu_1(\rho_{12}) - \mu_2(\rho_{12}) - \mu_3(\rho_{12})
+\]
+for every $N \ge 2$ and every $\varrho \in \cD(\Sym^N(\mathbb{C}^2))$, with attainment on $S^2$ for all ranks $1,2,3$.
+Moreover, for every $\bn \in S^2$, $\max\{0,\cC_{\bn}(\varrho)\} = C(\cP_{\bn}(\rho_{12}))$ is the exact concurrence after $U(1)$ phase-dephasing around axis $\bn$, showing that every symmetric two-qubit state possesses a classical dephasing axis that preserves $100\%$ of its concurrence.
+
+\item \textbf{Complete Five-Class Optimal-Axis Classification (Theorem~\ref{thm:axes}).}
+Every $\rho \in \cD(\Sym^2(\mathbb{C}^2))$ falls into one of five exhaustive, mutually exclusive spectral/rank classes, whose exact maximizer sets $\cN^*(\rho) := \{\bn \in S^2 : \cC_{\bn}(\rho) = \mu_1 - \mu_2 - \mu_3\}$ we determine in closed form (Table~\ref{tab:five-classes}): a strictly unique antipodal pair $\{\pm\bn^*\}$ for all generic diagonalizable states ($\mu_1 > \mu_2$, $\mu_2+\mu_3 > 0$) and all rank-2 Jordan boundary states ($\rank\rho = 2$, $\mu_1 > 0$, $\mu_2=\mu_3=0$); an explicit pair of antipodal geodesic arcs $|\sin\alpha| \le \tan(\pi/4-\theta)$ for pure entangled states $\cos\theta\ket{00}+\sin\theta\ket{11}$ ($\theta \in (0,\pi/4]$); a smooth simple closed curve ($\cong S^1$) for planar-degenerate states ($\mu_1=\mu_2>\mu_3\ge 0$); and the entire sphere $S^2$ (with $\cC_{\bn}(\rho) \equiv -\mu$ constant on $S^2$) for all states in the $\SL(2,\mathbb{C})$-orbit of $I_3/3$ and for all pure product states.
+
+\item \textbf{General Permutation-Invariant $N$-Qubit Mixed States (Theorem~\ref{thm:pi-general}).}
+For arbitrary permutation-invariant $N$-qubit mixed states $\varrho \in \cD((\mathbb{C}^2)^{\otimes N})$ (allowing populations in lower total-spin sectors $j < N/2$, with singlet fraction $p_s = \bra{\psi^-}\rho_{12}\ket{\psi^-} = \frac{N(N+2)-4\langle \bS^2\rangle}{4N(N-1)}$), we prove $\max_{\bn\in S^2}\cC_{\bn}(\varrho) = \mu_1(\rho_{\mathrm{sym}}) - \mu_2(\rho_{\mathrm{sym}}) - \mu_3(\rho_{\mathrm{sym}}) + p_s$.
+Consequently: (i) in the triplet-dominated regime $\mu_1(\rho_{\mathrm{sym}}) \ge p_s$, the exact concurrence is $C(\rho_{12}) = \max\{0, \max_{\bn\in S^2}\cC_{\bn}(\varrho) - 2p_s\}$, while Vidal's uncorrected formula overestimates concurrence by up to $2p_s$ and flags separable Werner states ($p_s \in (1/4, 1/2]$) as entangled; (ii) in the singlet-dominated regime $p_s > \mu_1+\mu_2+\mu_3$, we exhibit an explicit $S_N$-twirled family $\varrho^{(N)}$ for every $N \ge 2$ having exact concurrence $C(\rho_{12}^{(N)}) = 2/(N(N-1)) > 0$, triplet-corrected value $0$, and uncorrected Vidal value $2/N$ (overestimating by a factor $N-1$ for every $N \ge 3$); and (iii) the exact universal two-branch formula holds for all permutation-invariant $N$-qubit states.
+\end{enumerate}
+
+The paper is organized as follows.
+Section~\ref{sec:odc-duality} proves Theorems~\ref{thm:odc-spectral} and~\ref{thm:uhlmann-duality} together with the $D=4$ Magic-Basis corollary.
+Section~\ref{sec:vidal-proof} sets up the Cartesian spin-1 dictionary and proves Theorem~\ref{thm:vidal}.
+Section~\ref{sec:axes} derives the five-class optimal-axis classification (Theorem~\ref{thm:axes}).
+Section~\ref{sec:pi-general} establishes the complete theory for general permutation-invariant $N$-qubit mixed states (Theorem~\ref{thm:pi-general}).
+Section~\ref{sec:verification} summarizes our multi-layer computational and formal verification, and Appendix~\ref{app:repro} documents full reproducibility metadata and checksums.
+
+\section{Universal \texorpdfstring{$\Orth(D,\mathbb{C})$}{O(D,C)} Spectral Duality for \texorpdfstring{$\Theta$}{Theta}-Concurrence}\label{sec:odc-duality}
+
+Throughout this section, let $D \ge 2$ be an integer, let $\mathbb{C}^D$ carry its standard Hermitian inner product $\braket{x}{y} = \sum_{r=1}^D x_r^* y_r$ and real bilinear form $x^T y = \sum_{r=1}^D x_r y_r$, and let
+\[
+\Orth(D,\mathbb{C}) := \{K \in \mathbb{C}^{D\times D} : K^T K = I_D\}, \qquad
+\SO(D,\mathbb{C}) := \{K \in \Orth(D,\mathbb{C}) : \det K = 1\}.
+\]
+Denote by $J_1 := 2\be_1\be_1^T - I_D = \diag(+1, -1, \dots, -1)$ the reflection across the first standard basis vector $\be_1 \in \mathbb{R}^D$, and for any matrix $M \in \mathbb{C}^{D\times D}$ write $\RePart(M) := \frac{1}{2}(M + M^*)$ for its entrywise real part.
+Whenever $M$ is Hermitian, $\RePart(M)$ is real symmetric.
+
+\begin{theorem}[Universal $\Orth(D,\mathbb{C})$ Spectral Real-Part Theorem]\label{thm:odc-spectral}
+Let $D \ge 2$ and let $K \in \Orth(D,\mathbb{C})$.
+Let $\gamma_1 \ge \gamma_2 \ge \dots \ge \gamma_D$ denote the ordered eigenvalues of the real symmetric matrix $\RePart(K^\dagger J_1 K)$.
+Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item \textbf{All dimensions $D \ge 2$:} $\gamma_1 = +1$ (with multiplicity $1$) and $\gamma_k \le -1$ for all $k = 2, \dots, D$.
+In particular, $\Tr(K^\dagger J_1 K) = \sum_{k=1}^D \gamma_k \le 2 - D \le 0$.
+\item \textbf{Exact spectrum for $D = 2$:} $\Spec(\RePart(K^\dagger J_1 K)) = \{+1, -1\}$ for every $K \in \Orth(2,\mathbb{C})$.
+\item \textbf{Exact spectrum and deficit decomposition for $D = 3$:} Writing the Cartan decomposition $K = O_1 B(\eta) O_2$ with $O_1, O_2 \in \Orth(3,\mathbb{R})$, $\eta \ge 0$, and $B(\eta) = \begin{psmallmatrix}\cosh\eta & i\sinh\eta & 0 \\ -i\sinh\eta & \cosh\eta & 0 \\ 0 & 0 & 1\end{psmallmatrix}$, and letting $\bx := O_1^T \be_1 \in S^2$ with third coordinate $x_3 = \cos\theta$, we have
+\begin{equation}\label{eq:d3-exact-spec}
+\Spec\bigl(\RePart(K^\dagger J_1 K)\bigr) = \bigl\{+1,\; -(1+\delta),\; -(1+\delta)\bigr\}, \qquad \delta := 2\sinh^2\eta\cos^2\theta \ge 0.
+\end{equation}
+Equivalently, there exists a unique (up to sign) real unit vector $\bu \in S^2$ such that
+\begin{equation}\label{eq:d3-re-rank1}
+\RePart(K^\dagger J_1 K) = (2+\delta)\bu\bu^T - (1+\delta)I_3.
+\end{equation}
+Moreover, $\delta = 0$ if and only if $K^\dagger J_1 K$ is real symmetric and equals $2\bu\bu^T - I_3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).}
+We establish three claims: $\gamma_1 \le 1$, $\gamma_2 \le -1$, and $\gamma_1 = 1$.
+
+First, take any real unit vector $\bv \in S^{D-1} \subset \mathbb{R}^D$ and set $\bz := K\bv \in \mathbb{C}^D$.
+Because $K^T K = I_D$, we have $\sum_{r=1}^D z_r^2 = \bz^T \bz = \bv^T K^T K \bv = \bv^T \bv = 1$.
+Applying the triangle inequality gives
+\[
+\sum_{r=2}^D |z_r|^2 \ge \Bigl|\sum_{r=2}^D z_r^2\Bigr| = |1 - z_1^2| \ge |z_1|^2 - 1.
+\]
+Since $\bv$ is real and $K^\dagger J_1 K$ is Hermitian,
+\[
+\bv^T \RePart(K^\dagger J_1 K) \bv = \bv^T (K^\dagger J_1 K) \bv = \bz^\dagger J_1 \bz = |z_1|^2 - \sum_{r=2}^D |z_r|^2 \le |z_1|^2 - (|z_1|^2 - 1) = 1.
+\]
+Hence $I_D - \RePart(K^\dagger J_1 K) \succeq 0$, which proves $\gamma_1 \le 1$.
+
+Second, write $K = A + iB$ with $A, B \in \mathbb{R}^{D\times D}$ and denote the rows of $A$ and $B$ by $\ba_1^T, \dots, \ba_D^T$ and $\bb_1^T, \dots, \bb_D^T$.
+The real part of $K^T K = I_D$ reads $A^T A - B^T B = I_D$, whence
+\[
+\RePart(K^\dagger K) = A^T A + B^T B = I_D + 2 B^T B = 2 A^T A - I_D.
+\]
+Because the first row of $K$ is $\ba_1^T + i\bb_1^T$, we have $\RePart(K^\dagger \be_1 \be_1^T K) = \ba_1\ba_1^T + \bb_1\bb_1^T$.
+Substituting $\RePart(K^\dagger K) = I_D + 2 B^T B$ yields the first exact representation
+\begin{equation}\label{eq:re-rep1}
+\RePart(K^\dagger J_1 K) = 2(\ba_1\ba_1^T + \bb_1\bb_1^T) - (I_D + 2 B^T B) = 2\ba_1\ba_1^T - I_D - 2\sum_{r=2}^D \bb_r\bb_r^T.
+\end{equation}
+Since $\sum_{r=2}^D \bb_r\bb_r^T \succeq 0$, it follows that $\RePart(K^\dagger J_1 K) \preceq 2\ba_1\ba_1^T - I_D$.
+The rank-one perturbation $2\ba_1\ba_1^T - I_D$ has eigenvalues $(2\|\ba_1\|^2 - 1, -1, \dots, -1)$; by Weyl's monotonicity theorem \cite[Theorem 4.3.1]{HornJohnson2013}, $\gamma_k \le -1$ for all $k = 2, \dots, D$.
+
+Third, substituting instead $\RePart(K^\dagger K) = 2 A^T A - I_D$ gives the dual exact representation
+\begin{equation}\label{eq:re-rep2}
+I_D - \RePart(K^\dagger J_1 K) = 2\sum_{r=2}^D \ba_r\ba_r^T - 2\bb_1\bb_1^T \succeq 0.
+\end{equation}
+Because the right-hand side is positive semidefinite, $\bb_1$ must belong to $\Span\{\ba_2, \dots, \ba_D\}$: otherwise a nonzero vector $\bv \in \{\ba_2, \dots, \ba_D\}^\perp$ with $\bb_1^T \bv \neq 0$ would satisfy $\bv^T (I_D - \RePart(K^\dagger J_1 K)) \bv = -2(\bb_1^T \bv)^2 < 0$, a contradiction.
+Since $\dim\Span\{\ba_2, \dots, \ba_D\} \le D - 1 < D$, there exists a unit vector $\bv_0 \in \{\ba_2, \dots, \ba_D\}^\perp \subset \mathbb{R}^D$.
+Then $\bb_1^T \bv_0 = 0$ as well, so \eqref{eq:re-rep2} gives $(I_D - \RePart(K^\dagger J_1 K))\bv_0 = \mathbf{0}$, i.e., $\RePart(K^\dagger J_1 K)\bv_0 = +\bv_0$.
+Thus $\gamma_1 = +1$, and because $\gamma_2 \le -1 < +1$, its multiplicity is $1$.
+Finally, $\Tr(K^\dagger J_1 K) = \Tr(\RePart(K^\dagger J_1 K)) = 1 + \sum_{k=2}^D \gamma_k \le 1 - (D-1) = 2 - D \le 0$.
+
+\emph{Parts (b) and (c).}
+By the polar/Cartan decomposition of $\Orth(D,\mathbb{C})$ (writing $K = O_1 \exp(iS)$ with $O_1 \in \Orth(D,\mathbb{R})$ and $S$ real skew-symmetric, then block-diagonalizing $S$ by an orthogonal matrix $O_2 \in \Orth(D,\mathbb{R})$), every $K \in \Orth(3,\mathbb{C})$ has the form $K = O_1 B(\eta) O_2$ with $O_1, O_2 \in \Orth(3,\mathbb{R})$ and $\eta \ge 0$.
+Since $O_2$ is real orthogonal, $\Spec(\RePart(K^\dagger J_1 K)) = \Spec(\RePart(B(\eta)^\dagger J_{\bx} B(\eta)))$ where $J_{\bx} := O_1^T J_1 O_1 = 2\bx\bx^T - I_3$ and $\bx = O_1^T \be_1 \in S^2$.
+A rotation $R_z(\phi)$ in the $(1,2)$-plane commutes with $B(\eta)$ (both lie in the abelian subgroup $\SO(2,\mathbb{C})$ acting on coordinates $1,2$), so without loss of generality $\bx = (\sin\theta, 0, \cos\theta)^T$.
+Setting $c := \cosh\eta$ and $s := \sinh\eta$ (so $c^2 - s^2 = 1$), we compute $B(\eta)^\dagger \bx = (c\sin\theta, -is\sin\theta, \cos\theta)^T$ and $\RePart(B(\eta)^\dagger B(\eta)) = \diag(c^2+s^2, c^2+s^2, 1)$, obtaining the block-diagonal real symmetric matrix
+\begin{equation}\label{eq:cartan-block}
+\RePart\bigl(B(\eta)^\dagger J_{\bx} B(\eta)\bigr) = \begin{pmatrix}
+2c^2\sin^2\theta - c^2 - s^2 & 0 & 2c\sin\theta\cos\theta \\
+0 & 2s^2\sin^2\theta - c^2 - s^2 & 0 \\
+2c\sin\theta\cos\theta & 0 & 2\cos^2\theta - 1
+\end{pmatrix}.
+\end{equation}
+The $(2,2)$-entry simplifies via $c^2 = 1+s^2$ and $\sin^2\theta = 1-\cos^2\theta$ to $-(1 + 2s^2\cos^2\theta) = -(1+\delta)$.
+For the $(1,3)$-block $P$, direct substitution gives
+\[
+P - I_2 = \begin{pmatrix} -2c^2\cos^2\theta & 2c\sin\theta\cos\theta \\ 2c\sin\theta\cos\theta & -2\sin^2\theta \end{pmatrix},
+\]
+so $\det(P - I_2) = 4c^2\sin^2\theta\cos^2\theta - 4c^2\sin^2\theta\cos^2\theta = 0$ and $\Tr(P) = 2c^2\sin^2\theta - c^2 - s^2 + 2\cos^2\theta - 1 = -2s^2\cos^2\theta = -\delta$.
+Hence the eigenvalues of $P$ are $+1$ and $-(1+\delta)$, establishing \eqref{eq:d3-exact-spec} and \eqref{eq:d3-re-rank1}.
+For the equality characterization of $\delta = 0$: we have $\delta = 2\sinh^2\eta\cos^2\theta = 0$ if and only if either $\eta = 0$ (so $B(0) = I_3$) or $\cos\theta = 0$ (so $\bx = (\cos\phi,\sin\phi,0)^T$).
+In the latter case, rotating $\bx$ to $\be_1$ by $R_z(\phi)$ (which commutes with $B(\eta)$) reduces $B(\eta)^\dagger J_{\bx} B(\eta)$ to $B(\eta)^\dagger \diag(1,-1,-1) B(\eta)$, whose $(1,2)$ block computes identically to $\diag(c^2-s^2, s^2-c^2) = \diag(1,-1)$ with zero imaginary part; thus $K^\dagger J_1 K = O_2^T J_{\bx} O_2 = 2\bu\bu^T - I_3$ is real symmetric.
+Conversely, if $K^\dagger J_1 K = 2\bu\bu^T - I_3$, taking traces gives $-1 - 2\delta = -1$, so $\delta = 0$.
+
+For $D = 2$, every $K \in \Orth(2,\mathbb{C})$ embeds into $\Orth(3,\mathbb{C})$ as $K \oplus 1$ acting on $\bx = (\sin\theta, \cos\theta, 0)^T$ with third coordinate $0$, or directly by the same $2\times 2$ calculation $\Tr(\RePart(K^\dagger J_1 K)) = 0$ and $\det(\lambda I_2 - \RePart(K^\dagger J_1 K)) = \lambda^2 - 1$, giving $\Spec(\RePart(K^\dagger J_1 K)) = \{+1, -1\}$.
+\end{proof}
+
+\begin{remark}[Necessity of the real-part projection]
+Theorem~\ref{thm:odc-spectral} depends critically on projecting to $\RePart(K^\dagger J_1 K)$ before evaluating eigenvalues.
+The full Hermitian matrix $K^\dagger J_1 K$ itself does \emph{not} obey $\lambda_2 \le -1$ or even $\lambda_1 + \lambda_2 \le 0$: for example, at $D = 3$ with the exact rational boost $\cosh\eta = 5/3$, $\sinh\eta = 4/3$ ($\eta = \ln 3$) and $\bx = (3/5, 0, 4/5)^T$, the characteristic polynomial of $B(\eta)^\dagger J_{\bx} B(\eta)$ factors as $\frac{1}{225}(\lambda - 1)(225\lambda^2 + 1474\lambda + 225)$, giving $\lambda_1 = 1$, $\lambda_2 = (-737 + 16\sqrt{1924})/225 \approx -0.1564$, and $\lambda_1 + \lambda_2 > 0.84 > 0$, whereas $\RePart(B(\eta)^\dagger J_{\bx} B(\eta))$ has exact spectrum $\{+1, -(1+\delta), -(1+\delta)\}$ with $\delta = 512/225 \approx 2.2756$.
+Because the normal-form density operator $D_\mu$ is real diagonal, the skew-symmetric imaginary part $i\ImPart(K^\dagger J_1 K)$ has zero trace against $D_\mu$, isolating the exact real-part spectrum.
+\end{remark}
+
+We now derive the universal all-dimension duality for Uhlmann's $\Theta$-concurrence \cite{Uhlmann2000}.
+Let $\Theta : \mathbb{C}^D \to \mathbb{C}^D$ be any antiunitary involution ($\Theta^2 = I_D$).
+By Wigner's canonical form for antiunitary involutions, $\mathbb{C}^D$ admits an orthonormal basis in which $\Theta$ is entrywise complex conjugation; in this basis $\tilde{\rho} := \Theta\rho\Theta = \rho^* = \rho^T$ for every Hermitian operator $\rho$.
+For any density operator $\rho \in \cD(\mathbb{C}^D)$, let $\mu_1(\rho) \ge \mu_2(\rho) \ge \dots \ge \mu_D(\rho) \ge 0$ denote the ordered square roots of the eigenvalues of the positive semidefinite Hermitian operator $\rho^{1/2}\rho^T \rho^{1/2}$ (equivalently, the singular values of the complex symmetric matrix $(\rho^{1/2})^T \rho^{1/2}$).
+Uhlmann \cite{Uhlmann2000} proved that the convex-roof $\Theta$-concurrence equals $C_\Theta(\rho) = \max\{0, \mu_1(\rho) - \sum_{j=2}^D \mu_j(\rho)\}$.
+
+\begin{theorem}[All-Dimension $\SO(D,\mathbb{C})$ Duality for $\Theta$-Concurrence]\label{thm:uhlmann-duality}
+For every integer $D \ge 2$ and every density operator $\rho \in \cD(\mathbb{C}^D)$ (of any rank $1 \le r \le D$, entangled or separable),
+\begin{equation}\label{eq:uhlmann-duality}
+\sup_{G \in \SO(D,\mathbb{C})} \Tr\bigl(\rho\, G^\dagger J_1 G\bigr) = \mu_1(\rho) - \sum_{j=2}^D \mu_j(\rho),
+\end{equation}
+and takes the same value when the supremum is taken over $\Orth(D,\mathbb{C})$.
+Consequently, Uhlmann's $\Theta$-concurrence satisfies
+\begin{equation}\label{eq:uhlmann-clipped}
+C_\Theta(\rho) = \max\Bigl\{0,\; \sup_{G \in \SO(D,\mathbb{C})} \Tr\bigl(\rho\, G^\dagger J_1 G\bigr)\Bigr\}.
+\end{equation}
+Moreover, whenever $\rho > 0$ (or more generally whenever $\rho = H D_\mu H^\dagger$ for some $H \in \SO(D,\mathbb{C})$), the supremum in \eqref{eq:uhlmann-duality} is attained at an explicit matrix $G_{\mathrm{opt}} \in \SO(D,\mathbb{C})$.
+\end{theorem}
+
+\begin{proof}
+We first treat full-rank states $\rho > 0$ and then pass to arbitrary rank-deficient states $\rho \succeq 0$.
+
+\emph{Step 1: Full-rank states $\rho > 0$ via Autonne-Takagi factorization.}
+When $\rho > 0$, the positive square root $\rho^{1/2}$ is invertible and $S := (\rho^{1/2})^T \rho^{1/2}$ is a nonsingular complex symmetric matrix with singular values $\mu_1 \ge \dots \ge \mu_D > 0$.
+By the Autonne-Takagi factorization \cite[Corollary 4.4.4(c)]{HornJohnson2013}, there exists a unitary matrix $W \in \mathrm{U}(D)$ such that $S = W D_\mu W^T$, where $D_\mu := \diag(\mu_1, \dots, \mu_D)$.
+Define $H := \rho^{1/2} W^* D_\mu^{-1/2}$.
+Then
+\[
+H D_\mu H^\dagger = \rho^{1/2} W^* W^T \rho^{1/2} = \rho^{1/2} (W W^\dagger)^T \rho^{1/2} = \rho,
+\]
+and
+\[
+H^T H = D_\mu^{-1/2} W^\dagger (\rho^{1/2})^T \rho^{1/2} W^* D_\mu^{-1/2} = D_\mu^{-1/2} W^\dagger S W^* D_\mu^{-1/2} = I_D,
+\]
+so $H \in \Orth(D,\mathbb{C})$ and $\det H \in \{\pm 1\}$.
+Replacing the first column of $W$ by its negative if $\det H = -1$ leaves $W D_\mu W^T = S$ unchanged and ensures $H \in \SO(D,\mathbb{C})$.
+
+Now take any $G \in \Orth(D,\mathbb{C})$ and set $K := G H \in \Orth(D,\mathbb{C})$.
+Because $D_\mu$ is real diagonal and $K^\dagger J_1 K$ is Hermitian,
+\[
+\Tr\bigl(\rho\, G^\dagger J_1 G\bigr) = \Tr\bigl(H D_\mu H^\dagger G^\dagger J_1 G\bigr) = \Tr\bigl(D_\mu K^\dagger J_1 K\bigr) = \Tr\bigl(D_\mu \RePart(K^\dagger J_1 K)\bigr).
+\]
+Let $\RePart(K^\dagger J_1 K) = \sum_{a=1}^D \gamma_a \bu_a \bu_a^T$ be a real orthonormal eigendecomposition with $\gamma_1 = +1$ and $\gamma_a \le -1$ for all $a \ge 2$ (Theorem~\ref{thm:odc-spectral}(a)).
+Using $\sum_{a=1}^D u_{aj}^2 = 1$ and $\sum_{j=1}^D u_{1j}^2 = 1$, we obtain
+\begin{align}
+\Tr\bigl(D_\mu \RePart(K^\dagger J_1 K)\bigr)
+&= \sum_{a=1}^D \gamma_a \sum_{j=1}^D \mu_j u_{aj}^2
+\le (+1)\sum_{j=1}^D \mu_j u_{1j}^2 + (-1)\sum_{a=2}^D \sum_{j=1}^D \mu_j u_{aj}^2 \nonumber \\
+&= 2\sum_{j=1}^D \mu_j u_{1j}^2 - \sum_{j=1}^D \mu_j
+= \mu_1 - \sum_{j=2}^D \mu_j - 2\sum_{j=2}^D (\mu_1 - \mu_j) u_{1j}^2
+\le \mu_1 - \sum_{j=2}^D \mu_j. \label{eq:duality-upper}
+\end{align}
+On the other hand, choosing $G_{\mathrm{opt}} := H^{-1} = H^T \in \SO(D,\mathbb{C})$ yields $K = I_D$ and
+\[
+\Tr\bigl(\rho\, G_{\mathrm{opt}}^\dagger J_1 G_{\mathrm{opt}}\bigr) = \Tr(D_\mu J_1) = \mu_1 - \sum_{j=2}^D \mu_j,
+\]
+proving \eqref{eq:uhlmann-duality} with exact attainment for every $\rho > 0$.
+
+\emph{Step 2: Rank-deficient states $\rho \succeq 0$ via sign-preserving perturbation.}
+Let $\rho \in \cD(\mathbb{C}^D)$ be arbitrary (possibly singular) and set $\rho_\varepsilon := (1-\varepsilon)\rho + \frac{\varepsilon}{D}I_D > 0$ for $\varepsilon \in (0,1)$.
+Since the eigenvalues of $\rho_\varepsilon^{1/2}\rho_\varepsilon^T \rho_\varepsilon^{1/2}$ depend continuously on $\varepsilon$, we have $\mu_j(\rho_\varepsilon) \to \mu_j(\rho)$ as $\varepsilon \downarrow 0$ for every $j = 1, \dots, D$.
+For any fixed $G \in \Orth(D,\mathbb{C})$, applying Step 1 to $\rho_\varepsilon$ gives
+\[
+(1-\varepsilon)\Tr(\rho\, G^\dagger J_1 G) + \frac{\varepsilon}{D}\Tr(G^\dagger J_1 G) = \Tr(\rho_\varepsilon\, G^\dagger J_1 G) \le \mu_1(\rho_\varepsilon) - \sum_{j=2}^D \mu_j(\rho_\varepsilon);
+\]
+letting $\varepsilon \downarrow 0$ yields the upper bound $\Tr(\rho\, G^\dagger J_1 G) \le \mu_1(\rho) - \sum_{j=2}^D \mu_j(\rho)$ for all $G \in \Orth(D,\mathbb{C})$.
+
+For the reverse inequality, let $G_\varepsilon \in \SO(D,\mathbb{C})$ be an exact maximizer for $\rho_\varepsilon$ from Step 1, so that $\Tr(\rho_\varepsilon\, G_\varepsilon^\dagger J_1 G_\varepsilon) = \mu_1(\rho_\varepsilon) - \sum_{j=2}^D \mu_j(\rho_\varepsilon)$.
+By Theorem~\ref{thm:odc-spectral}(a), $\Tr(G_\varepsilon^\dagger J_1 G_\varepsilon) \le 2 - D \le 0$ for every $D \ge 2$.
+Therefore
+\[
+(1-\varepsilon)\Tr(\rho\, G_\varepsilon^\dagger J_1 G_\varepsilon) = \Tr(\rho_\varepsilon\, G_\varepsilon^\dagger J_1 G_\varepsilon) - \frac{\varepsilon}{D}\Tr(G_\varepsilon^\dagger J_1 G_\varepsilon) \ge \mu_1(\rho_\varepsilon) - \sum_{j=2}^D \mu_j(\rho_\varepsilon).
+\]
+Dividing by $1-\varepsilon$ and taking $\sup_{G \in \SO(D,\mathbb{C})}$ on the left and $\varepsilon \downarrow 0$ on the right gives
+\[
+\sup_{G \in \SO(D,\mathbb{C})} \Tr(\rho\, G^\dagger J_1 G) \ge \lim_{\varepsilon \downarrow 0} \frac{\mu_1(\rho_\varepsilon) - \sum_{j=2}^D \mu_j(\rho_\varepsilon)}{1-\varepsilon} = \mu_1(\rho) - \sum_{j=2}^D \mu_j(\rho),
+\]
+completing the proof of \eqref{eq:uhlmann-duality} and \eqref{eq:uhlmann-clipped}.
+\end{proof}
+
+\begin{corollary}[Exact $\SL(2,\mathbb{C}) \times \SL(2,\mathbb{C})$ Duality for Arbitrary Two-Qubit States ($D=4$)]\label{cor:d4-magic}
+For every (not necessarily symmetric) two-qubit density matrix $\rho \in \cD(\mathbb{C}^2 \otimes \mathbb{C}^2)$ with Wootters singular values $\mu_1(\rho) \ge \mu_2(\rho) \ge \mu_3(\rho) \ge \mu_4(\rho) \ge 0$, and for any maximally entangled Bell state $\ket{\Phi}$ (for example, $\ket{\psi^-} = \frac{1}{\sqrt{2}}(\ket{01}-\ket{10})$),
+\begin{equation}\label{eq:d4-magic}
+\sup_{F_A, F_B \in \SL(2,\mathbb{C})} \Tr\Bigl(\rho\, (F_A \otimes F_B)^\dagger \bigl(2\ketbra{\Phi}{\Phi} - I_4\bigr)(F_A \otimes F_B)\Bigr) = \mu_1(\rho) - \mu_2(\rho) - \mu_3(\rho) - \mu_4(\rho).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+In the Hill-Wootters magic basis
+\[
+\ket{e_1} = \frac{i(\ket{00}+\ket{11})}{\sqrt{2}},\quad
+\ket{e_2} = \frac{\ket{11}-\ket{00}}{\sqrt{2}},\quad
+\ket{e_3} = -\frac{\ket{01}+\ket{10}}{\sqrt{2}},\quad
+\ket{e_4} = \frac{i(\ket{01}-\ket{10})}{\sqrt{2}},
+\]
+the unitary $U_M$ with columns $\ket{e_1},\ket{e_2},\ket{e_3},\ket{e_4}$ satisfies $U_M^\dagger (\sigma_y \otimes \sigma_y) U_M^* = I_4$, so the Wootters spin-flip becomes entrywise complex conjugation.
+The homomorphism $(F_A, F_B) \mapsto U_M^\dagger (F_A \otimes F_B) U_M$ maps $\SL(2,\mathbb{C}) \times \SL(2,\mathbb{C})$ surjectively onto $\SO(4,\mathbb{C})$ with kernel $\{\pm(I_2, I_2)\}$ (see, e.g., \cite{Verstraete2001,Verstraete2003}).
+Because $U_M^\dagger (2\ketbra{\psi^-}{\psi^-} - I_4) U_M = 2\be_4\be_4^T - I_4$ is orthogonally conjugate to $J_1$ in $\SO(4,\mathbb{R})$, and every Bell state $\ket{\Phi}$ is locally unitarily equivalent to $\ket{\psi^-}$, \eqref{eq:d4-magic} follows directly from Theorem~\ref{thm:uhlmann-duality} at $D = 4$.
+\end{proof}
+
+\section{Complete Resolution of Vidal's Conjecture (\texorpdfstring{$D = 3$}{D = 3}, All \texorpdfstring{$N \ge 2$}{N >= 2})}\label{sec:vidal-proof}
+
+We now specialize Theorem~\ref{thm:uhlmann-duality} to $D = 3$ on the two-qubit symmetric subspace $\Sym^2(\mathbb{C}^2)$ to resolve Vidal's conjecture completely.
+
+\subsection{Cartesian Spin-1 Representation and Reduction of \texorpdfstring{$\cC_{\bn}$}{Cn}}\label{subsec:cartesian}
+
+Fix the orthonormal \emph{Cartesian spin-1 basis} of $\Sym^2(\mathbb{C}^2) \subset \mathbb{C}^2 \otimes \mathbb{C}^2$:
+\begin{equation}\label{eq:cart-basis}
+\ket{x} := \frac{\ket{11} - \ket{00}}{\sqrt{2}}, \qquad
+\ket{y} := \frac{i(\ket{00} + \ket{11})}{\sqrt{2}}, \qquad
+\ket{z} := \frac{\ket{01} + \ket{10}}{\sqrt{2}},
+\end{equation}
+and let $U_{\mathrm{cart}} : \mathbb{C}^3 \to \mathbb{C}^4$ be the isometry with columns $\ket{x},\ket{y},\ket{z}$.
+For any unit vector $\bn \in S^2$, let $\ket{\uparrow_{\bn}}, \ket{\downarrow_{\bn}}$ be the $\pm 1$ eigenstates of $\sigma_{\bn} := \bn \cdot \bsigma$, and set
+\[
+\ket{e_+(\bn)} := \ket{\uparrow_{\bn}\uparrow_{\bn}}, \qquad
+\ket{e_0(\bn)} := \frac{\ket{\uparrow_{\bn}\downarrow_{\bn}} + \ket{\downarrow_{\bn}\uparrow_{\bn}}}{\sqrt{2}}, \qquad
+\ket{e_-(\bn)} := \ket{\downarrow_{\bn}\downarrow_{\bn}}.
+\]
+Let $\rho \in \cD(\Sym^2(\mathbb{C}^2))$ be any symmetric two-qubit density matrix, represented in the Cartesian basis by the $3\times 3$ Hermitian positive semidefinite matrix $\hat{\rho} := U_{\mathrm{cart}}^\dagger \rho U_{\mathrm{cart}} = R + iA$, where $R = \RePart(\hat{\rho})$ is real symmetric with $\Tr R = 1$, and $A = \ImPart(\hat{\rho})$ is real skew-symmetric, encoded by the axial vector $\ba = (A_{32}, A_{13}, A_{21})^T \in \mathbb{R}^3$ (so that $A_{jk} = -\sum_{\ell=1}^3 \varepsilon_{jk\ell} a_\ell$ and $2\ba$ equals the single-qubit Bloch vector $\bb = \Tr(\rho (\bsigma \otimes I_2))$).
+
+\begin{lemma}[Cartesian Dictionary and $N$-Cancellation]\label{lem:cart-dict}
+Let $\varrho \in \cD(\Sym^N(\mathbb{C}^2))$ ($N \ge 2$) have two-qubit reduced density matrix $\rho = \rho_{12} \in \cD(\Sym^2(\mathbb{C}^2))$, and let $\hat{\rho} = R + iA$ be its Cartesian matrix. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item \textbf{Spin-flip and $\SL(2,\mathbb{C})$ action:} $U_{\mathrm{cart}}^\dagger (\sigma_y \otimes \sigma_y) U_{\mathrm{cart}}^* = I_3$, so the Wootters spin-flip on $\Sym^2(\mathbb{C}^2)$ is $\widehat{\tilde{\rho}} = \hat{\rho}^T$. Moreover, the map $\pi : F \mapsto U_{\mathrm{cart}}^\dagger (F \otimes F) U_{\mathrm{cart}}$ is a surjective homomorphism $\SL(2,\mathbb{C}) \twoheadrightarrow \SO(3,\mathbb{C})$ with kernel $\{\pm I_2\}$, satisfying $\pi(F)_{ab} = \frac{1}{2}\Tr(\sigma_a F \sigma_b F^{-1})$ for $a,b \in \{1,2,3\}$.
+\item \textbf{$N$-independent form of $\cC_{\bn}$:} For every $\bn \in S^2$, writing $v_{\pm,\bn} := \bra{e_{\pm}(\bn)}\rho\ket{e_{\pm}(\bn)}$ and $2w_{\bn} := \bra{e_0(\bn)}\rho\ket{e_0(\bn)}$, we have
+\begin{equation}\label{eq:Cn-rho-forms}
+\cC_{\bn}(\varrho) = 2w_{\bn} - 2\sqrt{v_{+,\bn} v_{-,\bn}} = \bn^T R \bn - \sqrt{(1 - \bn^T R \bn)^2 - 4(\ba \cdot \bn)^2}.
+\end{equation}
+\item \textbf{Operational dephasing and Lorentz-witness identities:} For every $\bn \in S^2$, let $\cP_{\bn}(\rho) := \int_0^{2\pi}\frac{d\phi}{2\pi}(e^{i\phi\sigma_{\bn}/2}\otimes e^{i\phi\sigma_{\bn}/2})\rho(e^{-i\phi\sigma_{\bn}/2}\otimes e^{-i\phi\sigma_{\bn}/2})$ denote collective $U(1)$ dephasing around axis $\bn$, and for $t > 0$ let $H_{\bn,t} := t^{1/2}\ketbra{\uparrow_{\bn}}{\uparrow_{\bn}} - t^{-1/2}\ketbra{\downarrow_{\bn}}{\downarrow_{\bn}}$. Then
+\begin{equation}\label{eq:Cn-deph-witness}
+\max\{0, \cC_{\bn}(\varrho)\} = C\bigl(\cP_{\bn}(\rho)\bigr) \qquad\text{and}\qquad
+\cC_{\bn}(\varrho) = \sup_{t > 0}\Bigl(-\Tr\bigl[\rho\,(H_{\bn,t} \otimes H_{\bn,t})\bigr]\Bigr).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (a).}
+Direct calculation from \eqref{eq:cart-basis} gives $(\sigma_y \otimes \sigma_y)\ket{x}^* = \ket{x}$, $(\sigma_y \otimes \sigma_y)\ket{y}^* = \ket{y}$, and $(\sigma_y \otimes \sigma_y)\ket{z}^* = \ket{z}$, hence $U_{\mathrm{cart}}^\dagger (\sigma_y \otimes \sigma_y) U_{\mathrm{cart}}^* = I_3$.
+Every vector $\ket{\psi} \in \Sym^2(\mathbb{C}^2)$ corresponds to a $2\times 2$ complex symmetric matrix $M_\psi$ via $\ket{\psi} = \sum_{j,k} (M_\psi)_{jk}\ket{jk}$, with the basis $\ket{x},\ket{y},\ket{z}$ corresponding identically to $M_a = \frac{1}{\sqrt{2}}\sigma_a (i\sigma_y)$ (explicitly $M_x = -\frac{1}{\sqrt{2}}\sigma_z$, $M_y = \frac{i}{\sqrt{2}}I_2$, $M_z = \frac{1}{\sqrt{2}}\sigma_x$).
+Under $F \otimes F$ ($F \in \SL(2,\mathbb{C})$), $M_\psi \mapsto F M_\psi F^T$.
+Since $F(i\sigma_y)F^T = (\det F)(i\sigma_y) = i\sigma_y$, we have $F \sigma_b (i\sigma_y) F^T = (F \sigma_b F^{-1})(i\sigma_y)$, giving $\pi(F)_{ab} = \frac{1}{2}\Tr(\sigma_a F \sigma_b F^{-1})$.
+This is the complexified adjoint representation $\SL(2,\mathbb{C}) \twoheadrightarrow \SO(3,\mathbb{C})$ with kernel $\{\pm I_2\}$, preserving the Killing form $\frac{1}{2}\Tr(X^2)$, so $\pi(F)^T \pi(F) = I_3$ and $\det\pi(F) = 1$.
+
+\emph{Part (b).}
+Since $S_{\bn} = \frac{1}{2}\sum_{i=1}^N \sigma_{\bn}^{(i)}$ and all ordered pairs $(i,j)$ ($i \neq j$) share the same reduced density matrix $\rho$, we have
+\[
+\langle S_{\bn}\rangle = \frac{N}{2}\langle \sigma_{\bn} \otimes I_2\rangle_\rho, \qquad
+\langle S_{\bn}^2\rangle = \frac{N}{4} + \frac{N(N-1)}{4}\langle \sigma_{\bn} \otimes \sigma_{\bn}\rangle_\rho.
+\]
+Substituting these into \eqref{eq:vidal-Cn-def}, the factor $N(N-1)$ cancels identically:
+\begin{align*}
+N^2 - 4\langle S_{\bn}^2\rangle &= N(N-1)(1 - \langle \sigma_{\bn}\otimes\sigma_{\bn}\rangle_\rho), \\
+N(N-2) + 4\langle S_{\bn}^2\rangle &= N(N-1)(1 + \langle \sigma_{\bn}\otimes\sigma_{\bn}\rangle_\rho), \\
+4(N-1)\langle S_{\bn}\rangle &= 2N(N-1)\langle \sigma_{\bn}\otimes I_2\rangle_\rho.
+\end{align*}
+In the $\bn$-triplet basis $\{\ket{e_+(\bn)}, \ket{e_0(\bn)}, \ket{e_-(\bn)}\}$, the trace normalization $v_{+,\bn} + v_{-,\bn} + 2w_{\bn} = 1$, correlation $\langle\sigma_{\bn}\otimes\sigma_{\bn}\rangle_\rho = v_{+,\bn} + v_{-,\bn} - 2w_{\bn}$, and magnetization $\langle\sigma_{\bn}\otimes I_2\rangle_\rho = v_{+,\bn} - v_{-,\bn}$ yield $1 - \langle\sigma_{\bn}\otimes\sigma_{\bn}\rangle_\rho = 4w_{\bn}$, $1 + \langle\sigma_{\bn}\otimes\sigma_{\bn}\rangle_\rho = 2(v_{+,\bn}+v_{-,\bn})$, and $\sqrt{(v_{+,\bn}+v_{-,\bn})^2 - (v_{+,\bn}-v_{-,\bn})^2} = 2\sqrt{v_{+,\bn}v_{-,\bn}}$, giving the first equality in \eqref{eq:Cn-rho-forms}.
+For the second equality, by $\SO(3)$-covariance of the Cartesian basis (Part (a) restricted to $\SU(2) \twoheadrightarrow \SO(3,\mathbb{R})$), $\ket{e_0(\bn)}$ is represented by the real unit vector $\bn \in S^2$ up to phase, while $\ket{e_\pm(\bn)}$ are represented by $\frac{1}{\sqrt{2}}(\mp\bu - i\bv)$ for a right-handed orthonormal frame $(\bu,\bv,\bn)$ of $\mathbb{R}^3$.
+Hence $2w_{\bn} = \bn^T R \bn$, $v_{+,\bn} + v_{-,\bn} = 1 - \bn^T R \bn$, and $v_{+,\bn} - v_{-,\bn} = 2\ba \cdot \bn$, giving the second equality in \eqref{eq:Cn-rho-forms}.
+
+\emph{Part (c).}
+In the basis $\{\ket{e_+(\bn)}, \ket{e_0(\bn)}, \ket{e_-(\bn)}\}$, the operator $e^{i\phi\sigma_{\bn}/2}\otimes e^{i\phi\sigma_{\bn}/2}$ is diagonal with distinct eigenvalues $(e^{i\phi}, 1, e^{-i\phi})$, so averaging over $\phi \in [0,2\pi)$ kills all off-diagonal entries:
+\[
+\cP_{\bn}(\rho) = v_{+,\bn}\ketbra{e_+(\bn)}{e_+(\bn)} + 2w_{\bn}\ketbra{e_0(\bn)}{e_0(\bn)} + v_{-,\bn}\ketbra{e_-(\bn)}{e_-(\bn)}.
+\]
+Its spin-flip swaps $\ket{e_+(\bn)}$ and $\ket{e_-(\bn)}$ while fixing $\ket{e_0(\bn)}$, so the eigenvalues of $\cP_{\bn}(\rho)\widetilde{\cP_{\bn}(\rho)}$ are $(2w_{\bn})^2, v_{+,\bn}v_{-,\bn}, v_{+,\bn}v_{-,\bn}, 0$.
+The Wootters formula therefore yields $C(\cP_{\bn}(\rho)) = \max\{0, 2w_{\bn} - 2\sqrt{v_{+,\bn}v_{-,\bn}}\} = \max\{0, \cC_{\bn}(\varrho)\}$.
+
+Finally, on $\Sym^2(\mathbb{C}^2)$, $-(H_{\bn,t} \otimes H_{\bn,t})$ is diagonal in $\{\ket{e_+(\bn)}, \ket{e_0(\bn)}, \ket{e_-(\bn)}\}$ with eigenvalues $(-t, +1, -t^{-1})$, so
+\[
+-\Tr\bigl[\rho\,(H_{\bn,t} \otimes H_{\bn,t})\bigr] = 2w_{\bn} - t v_{+,\bn} - t^{-1} v_{-,\bn}.
+\]
+By AM-GM, $t v_{+,\bn} + t^{-1} v_{-,\bn} \ge 2\sqrt{v_{+,\bn} v_{-,\bn}}$ for all $t > 0$, with equality at $t = \sqrt{v_{-,\bn}/v_{+,\bn}}$ when $v_{+,\bn}, v_{-,\bn} > 0$, and with the infimum $0 = 2\sqrt{v_{+,\bn}v_{-,\bn}}$ approached as $t \downarrow 0$ (if $v_{-,\bn} = 0$) or $t \to \infty$ (if $v_{+,\bn} = 0$).
+Taking $\sup_{t > 0}$ yields the second identity in \eqref{eq:Cn-deph-witness}.
+\end{proof}
+
+\begin{lemma}[Global $\SL(2,\mathbb{C})$ Orbit Identity]\label{lem:orbit-identity}
+As subsets of $\Herm_2(\mathbb{C})$,
+\begin{equation}\label{eq:orbit-id}
+\bigl\{H_{\bn,t} : \bn \in S^2,\, t > 0\bigr\} = \bigl\{H \in \Herm_2(\mathbb{C}) : \det H = -1\bigr\} = \bigl\{F^\dagger \sigma_z F : F \in \SL(2,\mathbb{C})\bigr\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every $H_{\bn,t} = t^{1/2}\ketbra{\uparrow_{\bn}}{\uparrow_{\bn}} - t^{-1/2}\ketbra{\downarrow_{\bn}}{\downarrow_{\bn}}$ is Hermitian with determinant $(t^{1/2})(-t^{-1/2}) = -1$.
+Conversely, any $H \in \Herm_2(\mathbb{C})$ with $\det H = -1$ has two real eigenvalues of opposite signs whose product is $-1$, so they must be $t^{1/2} > 0$ and $-t^{-1/2} < 0$ for a unique $t > 0$; its orthonormal eigenvectors are $\ket{\uparrow_{\bn}}, \ket{\downarrow_{\bn}}$ for a unique $\bn \in S^2$, giving $H = H_{\bn,t}$.
+For the second equality, every $F \in \SL(2,\mathbb{C})$ satisfies $\det(F^\dagger \sigma_z F) = |\det F|^2 \det\sigma_z = -1$ and $(F^\dagger \sigma_z F)^\dagger = F^\dagger \sigma_z F$.
+Conversely, given $H = H_{\bn,t}$, choose $U \in \SU(2)$ rotating $\ket{0},\ket{1}$ to $\ket{\uparrow_{\bn}},\ket{\downarrow_{\bn}}$ and set $F := \diag(t^{1/4}, t^{-1/4}) U^\dagger \in \SL(2,\mathbb{C})$; then $F^\dagger \sigma_z F = U \diag(t^{1/2}, -t^{-1/2}) U^\dagger = H_{\bn,t}$.
+\end{proof}
+
+\begin{theorem}[Complete Unconditional Resolution of Vidal's Conjecture]\label{thm:vidal}
+For every integer $N \ge 2$ and every symmetric $N$-qubit state $\varrho \in \cD(\Sym^N(\mathbb{C}^2))$ (pure or mixed, entangled or separable) with two-qubit reduced density matrix $\rho_{12} \in \cD(\Sym^2(\mathbb{C}^2))$ and Wootters singular values $\mu_1 \ge \mu_2 \ge \mu_3 \ge 0$ (and $\mu_4 = 0$):
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item \textbf{Strong unclipped Vidal identity:}
+\begin{equation}\label{eq:vidal-unclipped}
+\max_{\bn \in S^2} \cC_{\bn}(\varrho) = \mu_1(\rho_{12}) - \mu_2(\rho_{12}) - \mu_3(\rho_{12}),
+\end{equation}
+and the maximum is attained at least at one axis $\bn^* \in S^2$.
+\item \textbf{Vidal's Conjecture \cite[Eq.\ (17)]{Vidal2006}:}
+\begin{equation}\label{eq:vidal-proved}
+C(\rho_{12}) = \max\Bigl\{0,\; \max_{\bn \in S^2} \cC_{\bn}(\varrho)\Bigr\} = \max_{\bn \in S^2} C\bigl(\cP_{\bn}(\rho_{12})\bigr).
+\end{equation}
+In particular, every symmetric two-qubit state admits a collective $U(1)$ dephasing axis $\bn^* \in S^2$ preserving its exact Wootters concurrence.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:cart-dict}(c) and Lemma~\ref{lem:orbit-identity},
+\begin{align*}
+\sup_{\bn \in S^2} \cC_{\bn}(\varrho)
+&= \sup_{\bn \in S^2} \sup_{t > 0}\Bigl(-\Tr\bigl[\rho_{12}(H_{\bn,t} \otimes H_{\bn,t})\bigr]\Bigr)
+= \sup_{F \in \SL(2,\mathbb{C})}\Bigl(-\Tr\bigl[\rho_{12}(F^\dagger \sigma_z F \otimes F^\dagger \sigma_z F)\bigr]\Bigr) \\
+&= \sup_{F \in \SL(2,\mathbb{C})} \Tr\Bigl[\rho_{12} (F \otimes F)^\dagger (-\sigma_z \otimes \sigma_z) (F \otimes F)\Bigr].
+\end{align*}
+Passing to the Cartesian basis $\hat{\rho} = U_{\mathrm{cart}}^\dagger \rho_{12} U_{\mathrm{cart}}$ via Lemma~\ref{lem:cart-dict}(a), we have $U_{\mathrm{cart}}^\dagger (-\sigma_z \otimes \sigma_z) U_{\mathrm{cart}} = \diag(-1, -1, +1) = 2\be_3\be_3^T - I_3$, which is conjugate to $J_1 = 2\be_1\be_1^T - I_3$ in $\SO(3,\mathbb{R})$.
+Because $\pi : \SL(2,\mathbb{C}) \twoheadrightarrow \SO(3,\mathbb{C})$ is surjective,
+\[
+\sup_{\bn \in S^2} \cC_{\bn}(\varrho) = \sup_{G \in \SO(3,\mathbb{C})} \Tr\bigl(\hat{\rho}\, G^\dagger J_1 G\bigr) = \mu_1(\rho_{12}) - \mu_2(\rho_{12}) - \mu_3(\rho_{12}),
+\]
+where the final equality is Theorem~\ref{thm:uhlmann-duality} at $D = 3$.
+Since the map $\bn \mapsto \cC_{\bn}(\varrho) = \bn^T R \bn - \sqrt{(1 - \bn^T R \bn)^2 - 4(\ba\cdot\bn)^2}$ is continuous on the compact sphere $S^2$ (with $(1-\bn^T R \bn)^2 - 4(\ba\cdot\bn)^2 = 4v_{+,\bn}v_{-,\bn} \ge 0$ everywhere on $S^2$), the supremum is attained as a maximum at some $\bn^* \in S^2$.
+This proves \eqref{eq:vidal-unclipped}.
+Taking $\max\{0, \cdot\}$ on both sides and applying $C(\rho_{12}) = \max\{0, \mu_1 - \mu_2 - \mu_3\}$ together with Lemma~\ref{lem:cart-dict}(c) gives \eqref{eq:vidal-proved}.
+\end{proof}
+
+\section{Complete Optimal-Axis Classification Across All Ranks}\label{sec:axes}
+
+For any $\rho \in \cD(\Sym^2(\mathbb{C}^2))$, define its optimal-axis locus
+\[
+\cN^*(\rho) := \bigl\{\bn \in S^2 : \cC_{\bn}(\rho) = \mu_1(\rho) - \mu_2(\rho) - \mu_3(\rho)\bigr\}.
+\]
+Notice that $\cC_{-\bn}(\rho) = \cC_{\bn}(\rho)$, so $\cN^*(\rho)$ is always antipodally symmetric.
+To classify $\cN^*(\rho)$ exhaustively, we first record the exact map from $\mathrm{SL}(2,\mathbb{C})$ filters to axes on $S^2$ and the complete normal-form partition of $\cD(\Sym^2(\mathbb{C}^2))$.
+
+\begin{lemma}[Lorentz Axis Diffeomorphism and Non-Vanishing Diagonal Lemma]\label{lem:lorentz-diffeo}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item For any fixed $F_0 \in \SL(2,\mathbb{C})$, define $\Phi_{F_0} : S^2 \to S^2$ by sending $\bu \in S^2$ to the positive unit eigenaxis $\bn$ of the determinant-$(-1)$ Hermitian matrix $F_0^\dagger (\bu \cdot \bsigma) F_0 = c_0 I_2 + \mathbf{c}\cdot\bsigma$, i.e., $\Phi_{F_0}(\bu) := \mathbf{c}/\|\mathbf{c}\|$. Then $\Phi_{F_0}$ is an antipodal-preserving diffeomorphism of $S^2$.
+\item Let $\hat{\rho} \in \cD(\mathbb{C}^3)$ be any symmetric two-qubit state in the Cartesian basis with Wootters singular values $\mu_1 \ge \mu_2 \ge \mu_3 \ge 0$.
+\begin{itemize}[leftmargin=1.5em]
+\item If $\mu_2 > 0$, then $\hat{\rho} = H \diag(\mu_1, \mu_2, \mu_3) H^\dagger$ for some $H \in \SO(3,\mathbb{C})$, and $v_{+,\bn} > 0$, $v_{-,\bn} > 0$ for every $\bn \in S^2$.
+\item If $\rank(\rho) = 2$ and $\mu_2 = 0$, then necessarily $\mu_1 > 0$, and $\rho$ is $\SL(2,\mathbb{C})$-congruent (up to normalization) to the rank-2 Jordan boundary state $\rho_J(p) := p\ketbra{\psi^+}{\psi^+} + (1-p)\ketbra{00}{00}$ with $p \in (0,1)$, whose range contains a unique pure product state $\ket{\alpha\alpha}$.
+\item If $\rank(\rho) = 1$, then $\mu_2 = \mu_3 = 0$, and $\rho$ is either pure entangled ($\mu_1 = \sin 2\theta \in (0,1]$) or pure product ($\mu_1 = 0$).
+\end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (a).}
+Under the standard spinor-Lorentz isomorphism $\mathbb{R}^{1,3} \cong \Herm_2(\mathbb{C})$, $x = (x_0,\bx) \leftrightarrow X = x_0 I_2 + \bx\cdot\bsigma$ with Minkowski form $x_0^2 - \|\bx\|^2 = \det X$, the congruence $X \mapsto F_0^\dagger X F_0$ acts as a proper orthochronous Lorentz transformation $\Lambda \in \SO^+(1,3)$.
+Since $(0,\bu)$ is unit spacelike ($\det(\bu\cdot\bsigma) = -1$), its image $(c_0, \mathbf{c}) = \Lambda(0,\bu)$ satisfies $\|\mathbf{c}\|^2 = 1 + c_0^2 \ge 1$, so $\Phi_{F_0}(\bu) = \mathbf{c}/\|\mathbf{c}\|$ is smooth and satisfies $\Phi_{F_0}(-\bu) = -\Phi_{F_0}(\bu)$.
+Conversely, for any $\bn \in S^2$, the $2$-plane $P_{\bn} := \Span\{(1,\mathbf{0}), (0,\bn)\} \subset \mathbb{R}^{1,3}$ has signature $(+,-)$, so $\Lambda^{-1}(P_{\bn})$ also has signature $(+,-)$ and therefore intersects the spacelike hyperplane $\{x_0 = 0\}$ in a unique $1$-dimensional line $\mathbb{R}\cdot(0,\bu)$ ($\bu \in S^2$ unique up to sign).
+Since $\Lambda(0,\bu) = (c_0, \lambda \bn)$ with $\lambda \neq 0$, choosing the sign of $\bu$ so that $\lambda > 0$ uniquely determines $\bu = \Phi_{F_0}^{-1}(\bn)$, and implicit differentiation shows $\Phi_{F_0}^{-1}$ is smooth.
+
+\emph{Part (b).}
+Write $\hat{\rho} = V V^\dagger$ with $V \in \mathbb{C}^{3\times r}$ ($r = \rank\rho \in \{1,2,3\}$) of full column rank, and set $S := V^T V \in \mathbb{C}^{r\times r}$.
+The nonzero singular values of $S$ are precisely the nonzero Wootters singular values among $(\mu_1,\mu_2,\mu_3)$.
+If $r = 3$, then $\det S = \det\hat{\rho} > 0$, so $\mu_3 > 0$, $v_{\pm,\bn} > 0$ trivially, and $\hat{\rho} = H\diag(\mu_1,\mu_2,\mu_3)H^\dagger$ by Step 1 of Theorem~\ref{thm:uhlmann-duality}.
+If $r = 2$ and $\mu_2 > 0$, then $S$ is invertible; its $2\times 2$ Autonne-Takagi factorization $S = W\diag(\mu_1,\mu_2)W^T$ yields two columns $\mathbf{h}_1, \mathbf{h}_2$ of $V W^* \diag(\mu_1^{-1/2}, \mu_2^{-1/2})$ satisfying $\mathbf{h}_j^T \mathbf{h}_k = \delta_{jk}$.
+Completing with the complex cross product $\mathbf{h}_3 := \mathbf{h}_1 \times \mathbf{h}_2$ gives $H = [\mathbf{h}_1,\mathbf{h}_2,\mathbf{h}_3] \in \SO(3,\mathbb{C})$ with $\hat{\rho} = H\diag(\mu_1,\mu_2,0)H^\dagger$.
+Its kernel is $\ker(\hat{\rho}) = \Span((H^{-1})^\dagger \be_3) = \Span(H^* \be_3)$; since $(H^*\be_3)^T(H^*\be_3) = (\be_3^T H^T H \be_3)^* = 1 \neq 0$, $\ker(\hat{\rho})$ contains no nonzero null vector $\bz$ ($\bz^T \bz = 0$).
+Because every pure symmetric product state $\ket{\uparrow_{\bn}\uparrow_{\bn}}$ corresponds to a null vector in $\mathbb{C}^3$, it follows that $v_{\pm,\bn} = \bra{\uparrow_{\pm\bn}\uparrow_{\pm\bn}}\rho\ket{\uparrow_{\pm\bn}\uparrow_{\pm\bn}} > 0$ for all $\bn \in S^2$.
+
+If $r = 2$ and $\mu_2 = 0$, we cannot have $\mu_1 = 0$: if $S = V^T V = 0$, then $\mathrm{range}(V)$ would be a $2$-dimensional isotropic subspace for the nondegenerate quadratic form $z_1^2 + z_2^2 + z_3^2$ on $\mathbb{C}^3$, impossible because the Witt index of $\mathbb{C}^3$ is $1$.
+Hence $\mu_1 > 0$, and $2\times 2$ Autonne-Takagi factorization of the rank-1 symmetric matrix $S = W\diag(\mu_1,0)W^T$ expresses $\hat{\rho} = \mu_1 \mathbf{h}_1 \mathbf{h}_1^\dagger + \bz \bz^\dagger$ with $\mathbf{h}_1^T \mathbf{h}_1 = 1$, $\bz^T \bz = 0$ ($\bz \neq \mathbf{0}$), and $\mathbf{h}_1^T \bz = 0$.
+Mapping $\mathbf{h}_1$ to $\be_3$ ($\ket{\psi^+}$) by an element of $\SO(3,\mathbb{C})$ sends the orthogonal null line $\mathbb{C}\bz$ to one of the two null lines in $\be_3^\perp$, namely $\Span(\be_1 \mp i\be_2)$ (i.e., $\ket{00}$ or $\ket{11}$, interchanged by a $\pi$-rotation in $\SO(3,\mathbb{R})$).
+Rescaling $\bz$ by a diagonal filter $\diag(s, s^{-1}) \in \SL(2,\mathbb{C})$ (which fixes $\ket{\psi^+}$) brings $\rho$ into $\rho_J(p) = p\ketbra{\psi^+}{\psi^+} + (1-p)\ketbra{00}{00}$ up to normalization, and the unique null line in $\Span\{\mathbf{h}_1,\bz\}$ is $\mathbb{C}\bz$ (since $(\alpha\mathbf{h}_1 + \beta\bz)^T(\alpha\mathbf{h}_1 + \beta\bz) = \alpha^2 = 0 \iff \alpha = 0$).
+The $r = 1$ statement is immediate from the symmetric Schmidt decomposition $\ket{\psi} = (U\otimes U)(\cos\theta\ket{00}+\sin\theta\ket{11})$ ($\theta \in [0,\pi/4]$).
+\end{proof}
+
+\begin{theorem}[Complete Five-Class Optimal-Axis Classification]\label{thm:axes}
+Every symmetric two-qubit state $\rho \in \cD(\Sym^2(\mathbb{C}^2))$ with Wootters singular values $\mu_1 \ge \mu_2 \ge \mu_3 \ge 0$ belongs to exactly one of the following five classes, with exact optimal-axis locus $\cN^*(\rho) \subset S^2$:
+\begin{enumerate}[label=\textup{(\Roman*)},leftmargin=2.4em,itemsep=3pt]
+\item \textbf{Generic diagonalizable ($\mu_1 > \mu_2$ and $\mu_2 + \mu_3 > 0$, rank $2$ or $3$):}
+$\cN^*(\rho) = \{+\bn^*, -\bn^*\}$ is a strictly unique antipodal pair, given explicitly by $\bn^* = \Phi_{F_0}(\be_z)$, the positive eigenaxis of $H_{\mathrm{opt}} = F_0^\dagger \sigma_z F_0$, where $F_0 \in \SL(2,\mathbb{C})$ satisfies $\pi(F_0) \hat{\rho} \pi(F_0)^\dagger = \diag(\mu_2, \mu_3, \mu_1)$.
+\item \textbf{Rank-2 Jordan boundary ($\rank\rho = 2$, $\mu_1 > 0$, $\mu_2 = \mu_3 = 0$):}
+$\cN^*(\rho) = \{+\bm, -\bm\}$ is a strictly unique antipodal pair, where $\bm \in S^2$ is the Bloch vector of the unique pure product state $\ket{\uparrow_{\bm}\uparrow_{\bm}} \in \mathrm{range}(\rho)$.
+\item \textbf{Pure entangled ($\rank\rho = 1$, $\mu_1 = \sin 2\theta \in (0,1]$, $\mu_2 = \mu_3 = 0$):}
+In the local-unitary frame where $\ket{\psi} = \cos\theta\ket{00} + \sin\theta\ket{11}$ ($\theta \in (0,\pi/4]$), $\cN^*(\ketbra{\psi}{\psi})$ is the exact pair of antipodal geodesic arcs in the $yz$-plane
+\begin{equation}\label{eq:pure-arc}
+\cN^*\bigl(\ketbra{\psi}{\psi}\bigr) = \Bigl\{(0,\, \pm\cos\alpha,\, \sin\alpha) : |\sin\alpha| \le \tan\Bigl(\frac{\pi}{4} - \theta\Bigr)\Bigr\},
+\end{equation}
+which collapses to the unique antipodal pair $\{\pm\be_y\}$ if and only if $\theta = \pi/4$ (maximally entangled Bell state).
+\item \textbf{Planar-degenerate diagonalizable ($\mu_1 = \mu_2 > \mu_3 \ge 0$, rank $2$ or $3$):}
+$\cN^*(\rho) = \Phi_{F_0}(S^1_{xy})$ is a smooth antipodally symmetric simple closed curve ($\cong S^1$) on $S^2$, where $F_0 \in \SL(2,\mathbb{C})$ satisfies $\pi(F_0)\hat{\rho}\pi(F_0)^\dagger = \diag(\mu_1, \mu_1, \mu_3)$ and $S^1_{xy} = \{(\cos\phi,\sin\phi,0)^T : \phi \in [0,2\pi)\}$.
+\item \textbf{Isotropic $\SL(2,\mathbb{C})$-orbit or pure product ($\mu_1 = \mu_2 = \mu_3 = \mu > 0$, or $\mu_1 = \mu_2 = \mu_3 = 0$):}
+$\cN^*(\rho) = S^2$; indeed $\cC_{\bn}(\rho) \equiv -\mu$ is identically constant across the entire $2$-sphere (with $\mu = 0$ for pure product states).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Exhaustiveness and mutual exclusivity of Classes (I) through (V) follow immediately from Lemma~\ref{lem:lorentz-diffeo}(b).
+
+\emph{Classes (I), (IV), and isotropic (V) ($\mu_2 > 0$).}
+By Lemma~\ref{lem:lorentz-diffeo}(b), $\hat{\rho} = H \diag(\mu_1,\mu_2,\mu_3) H^\dagger$ (up to coordinate permutation) for some $H \in \SO(3,\mathbb{C})$, and $v_{+,\bn} > 0$, $v_{-,\bn} > 0$ for every $\bn \in S^2$.
+Hence for every $\bn \in S^2$, the supremum $\cC_{\bn}(\rho) = \sup_{t > 0}(-\Tr[\rho(H_{\bn,t}\otimes H_{\bn,t})])$ is attained at the finite positive parameter $t^*(\bn) = \sqrt{v_{-,\bn}/v_{+,\bn}} \in (0,\infty)$, corresponding via Lemma~\ref{lem:orbit-identity} to a matrix $G \in \SO(3,\mathbb{C})$ with $K := G H \in \SO(3,\mathbb{C})$.
+Applying Theorem~\ref{thm:odc-spectral}(c) to $K$, we have $\RePart(K^\dagger J_1 K) = (2+\delta)\bu\bu^T - (1+\delta)I_3$ ($\delta \ge 0$, $\bu \in S^2$), yielding the exact sum-of-squares deficit identity
+\begin{equation}\label{eq:d3-deficit}
+\Tr\bigl(D_\mu K^\dagger J_1 K\bigr) = (\mu_1 - \mu_2 - \mu_3) - (2+\delta)\Bigl[(\mu_1-\mu_2)u_2^2 + (\mu_1-\mu_3)u_3^2\Bigr] - \delta(\mu_2+\mu_3).
+\end{equation}
+Because $\mu_1 \ge \mu_2 \ge \mu_3 \ge 0$, $\delta \ge 0$, and $\mu_2 + \mu_3 > 0$, equality holds if and only if
+\[
+\delta = 0 \qquad\text{and}\qquad (\mu_1-\mu_2)u_2^2 + (\mu_1-\mu_3)u_3^2 = 0.
+\]
+By Theorem~\ref{thm:odc-spectral}(c), $\delta = 0$ holds if and only if $K^\dagger J_1 K = 2\bu\bu^T - I_3$, equivalently $G^\dagger J_1 G = G_0^\dagger (2\bu\bu^T - I_3) G_0$ where $G_0 = H^{-1} = \pi(F_0)$.
+Because $U_{\mathrm{cart}}^\dagger(-(\bu\cdot\bsigma)\otimes(\bu\cdot\bsigma))U_{\mathrm{cart}} = 2\bu\bu^T - I_3$ for every $\bu \in S^2$ (by $\SO(3)$-covariance of the Cartesian basis) and $U_{\mathrm{cart}}\pi(F_0) = (F_0\otimes F_0)U_{\mathrm{cart}}$, equality of the tensor squares $(H_{\bn,t^*(\bn)})^{\otimes 2} = (F_0^\dagger (\bu\cdot\bsigma) F_0)^{\otimes 2}$ on $\Sym^2(\mathbb{C}^2)$ gives $H_{\bn,t^*(\bn)} = \pm F_0^\dagger (\bu\cdot\bsigma) F_0$, so (absorbing the sign into $\pm\bu$ and matching the $J_1$-axis $\be_1$ to $\be_z$) $\bn = \Phi_{F_0}(\bu)$.
+\begin{itemize}[leftmargin=1.5em]
+\item In Class (I) ($\mu_1 > \mu_2$): the vanishing condition forces $u_2 = u_3 = 0$, i.e., $\bu = \pm\be_1$ (corresponding to $\pm\be_z$ in the $\sigma_z$ convention), so $\cN^*(\rho) = \{\pm\Phi_{F_0}(\be_z)\}$.
+\item In Class (IV) ($\mu_1 = \mu_2 > \mu_3$): the vanishing condition forces $u_3 = 0$ while $(u_1,u_2) \in S^1$ is free, so $\cN^*(\rho) = \Phi_{F_0}(S^1_{xy})$, a smooth simple closed curve by Lemma~\ref{lem:lorentz-diffeo}(a).
+\item In isotropic Class (V) ($\mu_1 = \mu_2 = \mu_3 = \mu > 0$): every $\bu \in S^2$ satisfies the vanishing condition, so $\cN^*(\rho) = \Phi_{F_0}(S^2) = S^2$ by surjectivity of $\Phi_{F_0}$; since $\cC_{\bn}(\rho) \le -\mu$ everywhere on $S^2$ by Theorem~\ref{thm:vidal}(a), $\cC_{\bn}(\rho) \equiv -\mu$ on $S^2$.
+\end{itemize}
+
+\emph{Class (II) (Rank-2 Jordan boundary).}
+By Lemma~\ref{lem:lorentz-diffeo}(b), after rotating $\bm$ to $\be_z$ via a local unitary $U \otimes U$ (which acts covariantly on $\cN^*(\rho)$), we have $\rho = \tau^{-1}(F\otimes F)\rho_J(p)(F^\dagger \otimes F^\dagger)$ where $F\ket{0} \propto \ket{0}$, so $F = \begin{psmallmatrix} r & z \\ 0 & r^{-1}\end{psmallmatrix}$ ($r > 0$, $z \in \mathbb{C}$) is upper triangular.
+Direct expansion gives $(F\otimes F)\ket{00} = r^2\ket{00}$ and $(F\otimes F)\ket{\psi^+} = \alpha\ket{00} + \ket{\psi^+}$ with $\alpha := \sqrt{2}rz$, so
+\[
+\tau\rho = p\ketbra{h_1}{h_1} + q\ketbra{00}{00}, \qquad \ket{h_1} := \alpha\ket{00} + \ket{\psi^+}, \quad q := (1-p)r^4 > 0,
+\]
+and the Wootters singular values are $\mu_1 = p/\tau > 0$, $\mu_2 = \mu_3 = 0$.
+At $\bn = \pm\be_z$, we have $2w_{\pm\be_z} = p/\tau = \mu_1$ and $v_{-,\be_z} = 0$, hence $\cC_{\pm\be_z}(\rho) = \mu_1$.
+Now take any $\bn \neq \pm\be_z$.
+Because $\ket{00}$ has strictly positive overlap with both $\ket{\uparrow_{\bn}\uparrow_{\bn}}$ and $\ket{\downarrow_{\bn}\downarrow_{\bn}}$, we have $v_{+,\bn} > 0$ and $v_{-,\bn} > 0$, so $\cC_{\bn}(\rho) = -\Tr[\rho(H \otimes H)]$ is attained at a finite $H = H_{\bn,t^*} = \begin{psmallmatrix} a & b \\ b^* & d\end{psmallmatrix} \in \Herm_2(\mathbb{C})$ with $\det H = ad - |b|^2 = -1$.
+Writing $H = F_H^\dagger \sigma_z F_H$ ($F_H \in \SL(2,\mathbb{C})$) and $K := \pi(F_H F) \in \SO(3,\mathbb{C})$, we have $-\bra{h_1}(H\otimes H)\ket{h_1} = \be_3^T \RePart(K^\dagger J_3 K)\be_3 \le 1$ by Theorem~\ref{thm:odc-spectral}(a) (where $J_3 = 2\be_3\be_3^T - I_3$ is orthogonally conjugate to $J_1$ in $\SO(3,\mathbb{R})$), while $-\bra{00}(H\otimes H)\ket{00} = -(\bra{0}H\ket{0})^2 = -a^2 \le 0$.
+Hence equality $\tau\cC_{\bn}(\rho) = p$ requires simultaneously $a = 0$ and $-\bra{h_1}(H\otimes H)\ket{h_1} = +1$.
+However, $a = 0$ and $\det H = -1$ force $|b|^2 = 1$, and direct computation yields $(H\otimes H)\ket{h_1} = |b|^2\ket{\psi^+} + (\alpha(b^*)^2 + \sqrt{2}db^*)\ket{11}$, whence
+\[
+-\bra{h_1}(H\otimes H)\ket{h_1} = -|b|^2 = -1 < +1,
+\]
+a contradiction.
+Thus $\cC_{\bn}(\rho) < \mu_1$ strictly for every $\bn \neq \pm\be_z$, proving $\cN^*(\rho) = \{\pm\bm\}$.
+(In the diagonal special case $\alpha = 0$, $\rho = \rho_J(p)$, an even more explicit identity holds: $(1-r)^2 - 4(\ba\cdot\bn)^2 - (r-p)^2 = 2p(1-p)\sin^2\theta \ge 0$, vanishing if and only if $\sin\theta = 0$.)
+
+\emph{Class (III) (Pure entangled) and pure-product Class (V).}
+For $\ket{\psi} = \cos\theta\ket{00} + \sin\theta\ket{11}$ ($\theta \in [0,\pi/4]$), write $s := \sin 2\theta = \mu_1 \in [0,1]$.
+In the Cartesian basis, $\ket{\psi} = \frac{\sin\theta-\cos\theta}{\sqrt{2}}\ket{x} - i\frac{\sin\theta+\cos\theta}{\sqrt{2}}\ket{y}$, giving $R = \diag(\frac{1-s}{2}, \frac{1+s}{2}, 0)$ and $\ba = (0, 0, \frac{\cos 2\theta}{2})^T$.
+For any $\bn = (n_x, n_y, n_z)^T \in S^2$, set $r := \bn^T R \bn = \frac{1-s}{2}n_x^2 + \frac{1+s}{2}n_y^2$.
+Because $4(\ba\cdot\bn)^2 = (1-s^2)n_z^2$ and $n_z^2 = 1 - n_x^2 - n_y^2$, direct expansion gives the exact identity
+\begin{equation}\label{eq:pure-arc-id}
+\bigl[(1-r)^2 - 4(\ba\cdot\bn)^2\bigr] - (r - s)^2 = 2s(1-s)n_x^2 \ge 0.
+\end{equation}
+If $s = 0$ (pure product $\ket{00}$), then $(1-r)^2 - 4(\ba\cdot\bn)^2 = r^2$ and $r \ge 0$, so $\cC_{\bn} = r - r = 0$ for all $\bn \in S^2$, giving $\cN^*(\ketbra{00}{00}) = S^2$.
+If $s = 1$ ($\theta = \pi/4$, Bell state $\ket{y}$), then $r = n_y^2$, $\ba = \mathbf{0}$, and $\cC_{\bn} = 2n_y^2 - 1$, maximized uniquely at $\bn = \pm\be_y$ (matching \eqref{eq:pure-arc} since $\tan 0 = 0$).
+If $s \in (0,1)$, then \eqref{eq:pure-arc-id} yields $\sqrt{(1-r)^2 - 4(\ba\cdot\bn)^2} \ge |r-s| \ge r - s$, so $\cC_{\bn} = r - \sqrt{(1-r)^2 - 4(\ba\cdot\bn)^2} \le s$, with equality if and only if both $n_x = 0$ and $r \ge s$.
+Setting $n_x = 0$, $n_y = \pm\cos\alpha$, $n_z = \sin\alpha$, the condition $r = \frac{1+s}{2}\cos^2\alpha \ge s$ rearranges to $\sin^2\alpha \le \frac{1-s}{1+s} = \tan^2(\frac{\pi}{4}-\theta)$, proving \eqref{eq:pure-arc}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exhaustive five-class classification of optimal axes $\cN^*(\rho) \subset S^2$ for $\rho \in \cD(\Sym^2(\mathbb{C}^2))$ (Theorem~\ref{thm:axes}).}
+\label{tab:five-classes}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Class & Spectral / rank signature & $\SL(2,\mathbb{C})$ normal form & Exact optimal-axis locus $\cN^*(\rho)$ \\
+\midrule
+I & $\mu_1 > \mu_2$, $\mu_2+\mu_3 > 0$ ($\rank 2, 3$) & $H\diag(\mu_1,\mu_2,\mu_3)H^\dagger$ & Unique antipodal pair $\{\pm\bn^*\}$ \\
+II & $\rank\rho = 2$, $\mu_1 > 0$, $\mu_2=\mu_3=0$ & $\SL(2,\mathbb{C})$-orbit of $\rho_J(p)$ & Unique antipodal pair $\{\pm\bm\}$ \\
+III & $\rank\rho = 1$, $\mu_1 = \sin 2\theta \in (0,1]$ & $\cos\theta\ket{00}+\sin\theta\ket{11}$ & Antipodal arcs $|\sin\alpha| \le \tan(\frac{\pi}{4}-\theta)$ \\
+IV & $\mu_1 = \mu_2 > \mu_3 \ge 0$ ($\rank 2, 3$) & $H\diag(\mu_1,\mu_1,\mu_3)H^\dagger$ & Smooth closed curve ($\cong S^1$) \\
+V & $\mu_1=\mu_2=\mu_3=\mu \ge 0$ & $H(\mu I_3)H^\dagger$ or $\ketbra{\alpha\alpha}{\alpha\alpha}$ & Entire sphere $S^2$ ($\cC_{\bn} \equiv -\mu$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{../figures/fig1_optimal_axis_loci.pdf}
+\caption{Exact behavior of Vidal's functional $\cC_{\bn}(\rho)$ (computed at 40-digit \texttt{mpmath} precision).
+(a) Class III pure states $\cos\theta\ket{00}+\sin\theta\ket{11}$ along the $yz$-great circle $\bn=(0,\cos\alpha,\sin\alpha)$, displaying the flat plateau $\cC_{\bn} = \sin 2\theta$ on the exact geodesic arc $|\sin\alpha| \le \tan(\pi/4-\theta)$ (dots mark exact endpoints) and its collapse to a sharp peak at $\theta = \pi/4$.
+(b) Comparison of the unique cusp at $\theta = 0$ for the Class II rank-2 Jordan state $\rho_J(3/5)$, the unclipped negative maximum $\mu_1-\mu_2-\mu_3 = -0.16$ for the diagonal Class I separable state $\hat{\rho} = \diag(0.22, 0.36, 0.42)$ (plotted along the $xz$-meridian), and full-sphere constancy $\cC_{\bn} \equiv -4/21$ for a Class V $\SL(2,\mathbb{C})$-filtered $I_3/3$ state.}
+\label{fig:axes}
+\end{figure}
+
+\section{General Permutation-Invariant \texorpdfstring{$N$}{N}-Qubit Mixed States}\label{sec:pi-general}
+
+In thermal ensembles and open collective spin dynamics \cite{Toth2009,MaWangSunNori2011}, an $N$-qubit density operator $\varrho \in \cD((\mathbb{C}^2)^{\otimes N})$ is permutation-invariant ($U_\pi \varrho U_\pi^\dagger = \varrho$ for all $\pi \in S_N$) without necessarily being confined to the maximal-spin subspace $\Sym^N(\mathbb{C}^2)$.
+Its two-qubit reduced density matrix $\rho_{12}$ then commutes with the two-qubit swap operator $S$ and decomposes orthogonally as
+\begin{equation}\label{eq:pi-block}
+\rho_{12} = \rho_{\mathrm{sym}} \oplus p_s \ketbra{\psi^-}{\psi^-}, \qquad \Tr(\rho_{\mathrm{sym}}) = 1 - p_s, \quad p_s := \bra{\psi^-}\rho_{12}\ket{\psi^-} \in [0, 1].
+\end{equation}
+Using $\bS^2 = \frac{3N}{4} + \frac{N(N-1)}{4}\langle\bsigma_1\cdot\bsigma_2\rangle$ and $\bsigma_1\cdot\bsigma_2 = I_4 - 4\ketbra{\psi^-}{\psi^-}$, the singlet weight $p_s$ is determined directly by the collective total-spin expectation value:
+\begin{equation}\label{eq:ps-collective}
+p_s = \frac{N(N+2) - 4\langle \bS^2\rangle}{4N(N-1)}.
+\end{equation}
+Because $(\sigma_y \otimes \sigma_y)\ket{\psi^-} = -\ket{\psi^-}$, the spin-flip $\tilde{\rho}_{12} = \tilde{\rho}_{\mathrm{sym}} \oplus p_s\ketbra{\psi^-}{\psi^-}$ preserves the block decomposition \eqref{eq:pi-block}.
+Hence the four Wootters singular values of $\rho_{12}$ are $\{\mu_1,\mu_2,\mu_3, p_s\}$, where $\mu_1 \ge \mu_2 \ge \mu_3 \ge 0$ are the Wootters singular values of the unnormalized symmetric block $\rho_{\mathrm{sym}}$ (and $\mu_1 + \mu_2 + \mu_3 = \|\rho_{\mathrm{sym}}^{1/2}(\rho_{\mathrm{sym}}^{1/2})^T\|_1$).
+
+\begin{theorem}[General Permutation-Invariant $N$-Qubit Mixed States]\label{thm:pi-general}
+Let $N \ge 2$ and let $\varrho \in \cD((\mathbb{C}^2)^{\otimes N})$ be any permutation-invariant $N$-qubit density matrix with two-qubit reduced state \eqref{eq:pi-block}, singlet weight $p_s$ given by \eqref{eq:ps-collective}, and symmetric-block Wootters singular values $\mu_1 \ge \mu_2 \ge \mu_3 \ge 0$.
+Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item \textbf{Exact singlet shift of Vidal's functional:}
+\begin{equation}\label{eq:pi-shift}
+\max_{\bn \in S^2} \cC_{\bn}(\varrho) = \mu_1 - \mu_2 - \mu_3 + p_s.
+\end{equation}
+\item \textbf{Exact two-branch concurrence formula and triplet-dominated correction:}
+The exact Wootters concurrence of $\rho_{12}$ is
+\begin{equation}\label{eq:pi-two-branch}
+C(\rho_{12}) = \max\Bigl\{0,\; \max_{\bn \in S^2} \cC_{\bn}(\varrho) - 2p_s,\; p_s - \bigl\|\rho_{\mathrm{sym}}^{1/2}(\rho_{\mathrm{sym}}^{1/2})^T\bigr\|_1\Bigr\}.
+\end{equation}
+In particular, throughout the triplet-dominated regime $\mu_1 \ge p_s$,
+\begin{equation}\label{eq:pi-triplet}
+C(\rho_{12}) = \max\Bigl\{0,\; \max_{\bn \in S^2} \cC_{\bn}(\varrho) - \frac{N(N+2) - 4\langle \bS^2\rangle}{2N(N-1)}\Bigr\},
+\end{equation}
+whereas Vidal's uncorrected formula \eqref{eq:vidal-conj} overestimates the concurrence whenever $p_s > 0$ and $\mu_1 - \mu_2 - \mu_3 + p_s > 0$, producing false-positive entanglement detection on separable states (for instance, the two-qubit Werner state $\rho_W(p_s) = (1-p_s)\frac{I_{\mathrm{sym}}}{3} + p_s\ketbra{\psi^-}{\psi^-}$ with $p_s \in (1/4, 1/2]$ is separable with $C = 0$, yet $\max_{\bn}\cC_{\bn} = \frac{4p_s - 1}{3} > 0$, reaching $+1/3$ at $p_s = 1/2$).
+\item \textbf{Universal all-$N$ singlet-dominated entanglement family ($N \ge 2$):}
+For every $N \ge 2$, the permutation-invariant $N$-qubit mixed state
+\begin{equation}\label{eq:pi-family}
+\varrho^{(N)} := \frac{1}{N!}\sum_{\pi \in S_N} U_\pi \bigl(\ketbra{\psi^-}{\psi^-} \otimes \ketbra{0}{0}^{\otimes(N-2)}\bigr) U_\pi^\dagger
+\end{equation}
+has two-qubit reduced density matrix $\rho_{12}^{(N)} = \frac{N-2}{N}\ketbra{00}{00} + \frac{N-2}{N(N-1)}\ketbra{\psi^+}{\psi^+} + \frac{1}{N-1}\ketbra{\psi^-}{\psi^-}$, with $p_s = \frac{1}{N-1}$, $\mu_1 = \frac{N-2}{N(N-1)}$, and $\mu_2 = \mu_3 = 0$.
+Consequently, for every $N \ge 2$,
+\begin{equation}\label{eq:pi-family-vals}
+C\bigl(\rho_{12}^{(N)}\bigr) = \frac{2}{N(N-1)} > 0, \quad
+\max_{\bn \in S^2}\cC_{\bn}\bigl(\varrho^{(N)}\bigr) = \frac{2}{N}, \quad
+\max_{\bn \in S^2}\cC_{\bn}\bigl(\varrho^{(N)}\bigr) - 2p_s = -\frac{2}{N(N-1)} < 0.
+\end{equation}
+Thus, in the singlet-dominated regime, the triplet-corrected branch $\max\{0, \max_{\bn}\cC_{\bn} - 2p_s\}$ vanishes for every $N \ge 2$ while Vidal's uncorrected formula overestimates $C(\rho_{12}^{(N)})$ by a factor $N - 1$ (strictly for every $N \ge 3$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).}
+For any unit vector $\bn \in S^2$, writing $2w_{\bn}^{\mathrm{sym}} := \bra{e_0(\bn)}\rho_{\mathrm{sym}}\ket{e_0(\bn)}$ and $v_{\pm,\bn} := \bra{e_\pm(\bn)}\rho_{\mathrm{sym}}\ket{e_\pm(\bn)}$, we have
+\[
+v_{+,\bn} + v_{-,\bn} + 2w_{\bn}^{\mathrm{sym}} + p_s = 1, \quad
+\langle\sigma_{\bn}\otimes\sigma_{\bn}\rangle_{\rho_{12}} = v_{+,\bn} + v_{-,\bn} - 2w_{\bn}^{\mathrm{sym}} - p_s, \quad
+\langle\sigma_{\bn}\otimes I_2\rangle_{\rho_{12}} = v_{+,\bn} - v_{-,\bn}.
+\]
+Substituting into the $N$-cancelled form of \eqref{eq:vidal-Cn-def} (which uses only $\langle\sigma_{\bn}\otimes\sigma_{\bn}\rangle_{\rho_{12}}$ and $\langle\sigma_{\bn}\otimes I_2\rangle_{\rho_{12}}$, valid for any permutation-invariant $\varrho$) yields
+\[
+\cC_{\bn}(\varrho) = (2w_{\bn}^{\mathrm{sym}} + p_s) - 2\sqrt{v_{+,\bn}v_{-,\bn}} = \cC_{\bn}^{\mathrm{sym}}(\rho_{\mathrm{sym}}) + p_s,
+\]
+where $\cC_{\bn}^{\mathrm{sym}}(\rho_{\mathrm{sym}}) := 2w_{\bn}^{\mathrm{sym}} - 2\sqrt{v_{+,\bn}v_{-,\bn}}$.
+Because both $\cC_{\bn}^{\mathrm{sym}}$ and $(\mu_1,\mu_2,\mu_3)$ are positively homogeneous of degree $1$ in $\rho_{\mathrm{sym}}$ (and identically zero if $\rho_{\mathrm{sym}} = 0$), Theorem~\ref{thm:vidal}(a) yields $\max_{\bn\in S^2}\cC_{\bn}^{\mathrm{sym}}(\rho_{\mathrm{sym}}) = \mu_1 - \mu_2 - \mu_3$, proving \eqref{eq:pi-shift}.
+
+\emph{Part (b).}
+The largest of the four Wootters singular values $\{\mu_1,\mu_2,\mu_3,p_s\}$ is $\max\{\mu_1, p_s\}$.
+Therefore
+\[
+C(\rho_{12}) = \max\bigl\{0,\; \mu_1 - \mu_2 - \mu_3 - p_s,\; p_s - (\mu_1 + \mu_2 + \mu_3)\bigr\}.
+\]
+Substituting $\mu_1 - \mu_2 - \mu_3 - p_s = \max_{\bn\in S^2}\cC_{\bn}(\varrho) - 2p_s$ from \eqref{eq:pi-shift} and $\mu_1+\mu_2+\mu_3 = \|\rho_{\mathrm{sym}}^{1/2}(\rho_{\mathrm{sym}}^{1/2})^T\|_1$ gives \eqref{eq:pi-two-branch}.
+When $\mu_1 \ge p_s$, we have $p_s - (\mu_1+\mu_2+\mu_3) \le 0$, reducing \eqref{eq:pi-two-branch} to \eqref{eq:pi-triplet}.
+For the Werner state $\rho_W(p_s)$, we have $\mu_1 = \mu_2 = \mu_3 = (1-p_s)/3$, so $\max_{\bn}\cC_{\bn} = -(1-p_s)/3 + p_s = (4p_s-1)/3 > 0$ for all $p_s > 1/4$, while $C(\rho_W(p_s)) = \max\{0, 2p_s - 1\} = 0$ for all $p_s \le 1/2$.
+(Note that $\rho_W(p_s)$ is $N$-representable for $N = 2$ for all $p_s \in [0,1]$, and for even $N \ge 4$ for all $p_s \in [0, \frac{N+2}{4(N-1)}]$ by mixing the $j=0$ singlet-product state with the $j=N/2$ rotationally invariant symmetric state; in particular for $N = 4$, $p_s \in (1/4, 1/2]$ is realized directly inside the $N=4$ permutation-invariant state space.)
+
+\emph{Part (c).}
+Averaging the two-qubit marginals of $\ketbra{\psi^-}{\psi^-}_{12} \otimes \ketbra{0}{0}^{\otimes(N-2)}$ over the $\binom{N}{2} = \frac{N(N-1)}{2}$ unordered pairs $\{i,j\}$ yields three pair types:
+\begin{itemize}[leftmargin=1.5em]
+\item $1$ pair $\{1,2\}$ with reduced state $\ketbra{\psi^-}{\psi^-}$;
+\item $2(N-2)$ cross-pairs with swap-symmetrized reduced state $\frac{1}{2}\bigl(\frac{I_2}{2}\otimes\ketbra{0}{0} + \ketbra{0}{0}\otimes\frac{I_2}{2}\bigr) = \frac{1}{2}\ketbra{00}{00} + \frac{1}{4}\ketbra{\psi^+}{\psi^+} + \frac{1}{4}\ketbra{\psi^-}{\psi^-}$;
+\item $\binom{N-2}{2}$ pairs inside $\{3,\dots,N\}$ with reduced state $\ketbra{00}{00}$.
+\end{itemize}
+Summing and dividing by $\frac{N(N-1)}{2}$ gives
+\[
+p_s = \frac{1 + \frac{N-2}{2}}{\frac{N(N-1)}{2}} = \frac{1}{N-1}, \quad
+2w^{\mathrm{sym}} = \frac{\frac{N-2}{2}}{\frac{N(N-1)}{2}} = \frac{N-2}{N(N-1)}, \quad
+v_+ = \frac{N-2 + \binom{N-2}{2}}{\frac{N(N-1)}{2}} = \frac{N-2}{N},
+\]
+with $v_- = 0$ and $p_s + 2w^{\mathrm{sym}} + v_+ = 1$.
+Since $\rho_{\mathrm{sym}} = v_+\ketbra{00}{00} + 2w^{\mathrm{sym}}\ketbra{\psi^+}{\psi^+}$ has $v_- = 0$, its Wootters singular values are $\mu_1 = 2w^{\mathrm{sym}} = \frac{N-2}{N(N-1)}$ and $\mu_2 = \mu_3 = 0$.
+Because $p_s = \frac{N}{N(N-1)} > \frac{N-2}{N(N-1)} = \mu_1$ for all $N \ge 2$, substituting into \eqref{eq:pi-shift} and \eqref{eq:pi-two-branch} yields \eqref{eq:pi-family-vals}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{../figures/fig2_pi_phase_diagram.pdf}
+\caption{Breakdown of Vidal's uncorrected formula and triplet-vs-singlet dichotomy for general permutation-invariant $N$-qubit mixed states (Theorem~\ref{thm:pi-general}).
+(a) All-$N$ singlet-dominated family $\varrho^{(N)}$ ($N \ge 2$): exact concurrence $2/(N(N-1))$, uncorrected Vidal value $2/N$ (overestimating by a factor $N-1$ for $N \ge 3$), and vanishing triplet-corrected branch.
+(b) Werner family $(1-p_s)\frac{I_{\mathrm{sym}}}{3} + p_s\ketbra{\psi^-}{\psi^-}$, illustrating the false-positive entanglement zone $p_s \in (1/4, 1/2]$ where $\max_{\bn}\cC_{\bn} = (4p_s-1)/3 > 0$ despite $C = 0$.}
+\label{fig:pi}
+\end{figure}
+
+\section{Computational Benchmarks and Multi-Layer Verification}\label{sec:verification}
+
+To provide independent machine-auditable checks alongside the analytical proofs in Sections~\ref{sec:odc-duality} through~\ref{sec:pi-general}, we accompany this manuscript with four distinct verification layers (exact scope summarized in Table~\ref{tab:verification-scope}).
+
+Table~\ref{tab:benchmarks} reports five 60-digit \texttt{mpmath} benchmarks (generated by \texttt{verify/hp\_check.py}) illustrating all key regimes of Theorems~\ref{thm:vidal} and~\ref{thm:axes}:
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{B1 (Class I entangled):} $\hat{\rho} \propto H_1 \diag(\frac{1}{4}, \frac{3}{20}, \frac{3}{5}) H_1^\dagger$ (unit trace, full rank), where $H_1 = O_1 B_{01}(0.4) B_{12}(0.35)$ with rational Cayley rotation $O_1$ generated by $S_{01} = \frac{1}{2}$, $S_{12} = \frac{1}{3}$. The Takagi filter $F_1 \in \SL(2,\mathbb{C})$ yields a strictly non-unitary optimal witness $t^* \approx 2.225541$ and unique axis $\bn^* = (\frac{12}{49}, -\frac{24}{49}, \frac{41}{49})^T$, matching $C(\rho)$ to error $1.94 \times 10^{-61}$.
+\item \textbf{B2 (Class I separable, unclipped negative maximum):} Same Lorentz filter $H_1$ applied to $\diag(\frac{7}{20}, \frac{1}{4}, \frac{2}{5})$, certifying the negative maximum $\max_{\bn}\cC_{\bn} = \mu_1 - \mu_2 - \mu_3 \approx -0.143235 < 0$ (full 20 digits in Table~\ref{tab:benchmarks}) to error $2.72 \times 10^{-61}$.
+\item \textbf{B3 (Class II rank-2 Jordan boundary):} $\rho_J(3/5) = \frac{3}{5}\ketbra{\psi^+}{\psi^+} + \frac{2}{5}\ketbra{00}{00}$, attaining $C = 0.6$ uniquely at $\bn^* = \pm\be_z$, and dropping strictly to $\cC_{\bn} \approx 0.01607273328423935937$ at the tilted axis $\bn = (\frac{3}{5}, 0, \frac{4}{5})^T$.
+\item \textbf{B4 (Class III pure entangled):} $\ket{\psi} = \cos(\frac{\pi}{6})\ket{00} + \sin(\frac{\pi}{6})\ket{11}$ ($C = \sqrt{3}/2$), attaining exact equality across the geodesic arc $|\sin\alpha| \le \tan(\frac{\pi}{12}) = 2 - \sqrt{3} \approx 0.26794919$ ($\alpha_{\max} \approx 15.542268^\circ$), and dropping strictly to $\cC_{\bn} \approx 0.53349365$ at $\sin\alpha = 1/2$.
+\item \textbf{B5 (Class V $\SL(2,\mathbb{C})$-filtered $I_3/3$):} $\hat{\rho} = H_1 H_1^\dagger / \Tr(H_1 H_1^\dagger)$, satisfying $\cC_{\bn}(\rho) \equiv -\mu$ (Table~\ref{tab:benchmarks}) across all tested axes on $S^2$, and verified symbolically at $\mu = 4/21$ for the exact rational boost $B_{01}(c=5/4, s=3/4)$ in \texttt{verify\_zero\_float.py} and Lean.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{High-precision 60-digit \texttt{mpmath} benchmark verification of Theorems~\ref{thm:vidal} and~\ref{thm:axes} (all values reproduced directly by \texttt{verify/hp\_check.py} and checked for parity against this table by \texttt{verify/check\_tex\_parity.py}).}
+\label{tab:benchmarks}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+ID & Class / Regime & Signed value $\mu_1-\mu_2-\mu_3$ & Evaluated $\cC_{\bn^*}(\rho)$ & $|\text{err}|$ \\
+\midrule
+B1 & Class I (entangled, $t^* \approx 2.225541$) & $+0.14720610159554630514$ & $+0.14720610159554630514$ & $1.94 \times 10^{-61}$ \\
+B2 & Class I (separable, unclipped) & $-0.14323525560717558808$ & $-0.14323525560717558808$ & $2.72 \times 10^{-61}$ \\
+B3 & Class II (Jordan $p=3/5$, $\bn^*=\be_z$) & $+0.60000000000000000000$ & $+0.60000000000000000000$ & $0$ (exact) \\
+B4 & Class III (pure $\theta=\pi/6$, arc end) & $+0.86602540378443864676$ & $+0.86602540378443864676$ & $< 10^{-45}$ \\
+B5 & Class V (filtered $I_3/3$, all $\bn \in S^2$) & $-0.23412016512490716083$ & $-0.23412016512490716083$ & $< 10^{-45}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Honest scope matrix of the four independent verification layers accompanying the analytical proofs.}
+\label{tab:verification-scope}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{3.4cm}
+  >{\raggedright\arraybackslash}p{3.1cm}
+  >{\raggedright\arraybackslash}p{4.9cm}
+  >{\raggedright\arraybackslash}p{3.7cm}@{}}
+\toprule
+Layer / Script & Method / Engine & Exact statements certified & Outside this layer \\
+\midrule
+\texttt{verify/}\newline\texttt{verify\_zero\_float.py} & Exact \texttt{sympy} / \texttt{Fraction}, AST $(0,0,0)$ & Symbolic C01 to C05: Cartesian spin-flip, $\SL(2,\mathbb{C}) \to \SO(3,\mathbb{C})$, $D=2,3$ Cartan spectra, Sturm-isolated rational $\Orth(D,\mathbb{C})$ certificates ($D=2..6$), Classes I to V, all-$N$ PI family, $D=4$ magic basis. & Analytic compactness and general irrational matrix decompositions (proved in Sections~\ref{sec:odc-duality} to~\ref{sec:axes}). \\
+\texttt{verify/hp\_check.py} & 60-digit \texttt{mpmath} (\texttt{HP\_ALL\_PASS}) & Theorem~\ref{thm:odc-spectral} and Theorem~\ref{thm:uhlmann-duality} Takagi attainment for $D=2..6$ (entangled and separable, error $\le 5.1 \times 10^{-60}$); Benchmarks B1 to B5 in Table~\ref{tab:benchmarks}. & Symbolic universal proofs (covered by paper proofs and Lean). \\
+\texttt{tests/test\_suite.py} & \texttt{pytest -W error} (10 tests) & End-to-end execution of Layers 1 and 2 plus 6 adversarial negative controls (non-orthogonal $K$, full Hermitian vs real part, off-arc pure state, tilted Jordan state, all-$N$ singlet breakdown, Werner false positive). & Formal Lean kernel checking (covered by Layer 4). \\
+\texttt{lean/}\newline\texttt{VidalConcurrence/}\newline\texttt{Basic.lean} & Lean 4.36.0 pure-\texttt{Init}, warnings-as-errors, axioms $\subseteq \{\mathrm{propext},\allowbreak\mathrm{Quot.sound}\}$ & 21 constructively proved theorems over \texttt{Int}: Cartan $D=2,3$ characteristic polynomials, $D=3$ SOS deficit identity and nonnegativity, $D=4$ upper bound, AM-GM witness, Vidal $N$-cancellation, Class II/III arc and uniqueness identities, Theorem~\ref{thm:pi-general} all-$N$ identities, and 2 axiom-free rational witnesses. & Real-analytic matrix theory (Autonne-Takagi, Weyl interlacing, Cartan decomposition, compactness of $S^2$); proved analytically in the text. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}\label{sec:conclusion}
+
+We have established a universal spectral real-part theorem for the complex orthogonal group $\Orth(D,\mathbb{C})$ in every finite dimension $D \ge 2$ (Theorem~\ref{thm:odc-spectral}), deduced an exact unclipped $\SO(D,\mathbb{C})$ variational duality for Uhlmann's $\Theta$-concurrence covering all ranks and both entangled and separable states (Theorem~\ref{thm:uhlmann-duality}), and applied it at $D = 3$ via the $\SL(2,\mathbb{C}) \twoheadrightarrow \SO(3,\mathbb{C})$ double cover and the global determinant-$(-1)$ orbit identity to resolve Julien Vidal's 2006 symmetric-state concurrence conjecture unconditionally in its strong unclipped form for all $N \ge 2$ (Theorem~\ref{thm:vidal}).
+From the exact $D = 3$ Cartan deficit identity we obtained a complete, exhaustive five-class classification of the optimal-axis locus $\cN^*(\rho) \subset S^2$ across all ranks and boundary Jordan structures (Theorem~\ref{thm:axes}).
+Finally, for general permutation-invariant $N$-qubit mixed states with nonzero singlet population $p_s$, we established the exact $+p_s$ shift of Vidal's functional, the exact triplet-dominated collective-spin formula $\max\{0, \max_{\bn}\cC_{\bn} - 2p_s\}$, the false-positive zone $p_s \in (1/4, 1/2]$ on separable Werner states, and an explicit all-$N$ ($N \ge 2$) singlet-dominated family demonstrating the necessity of the two-branch formula \eqref{eq:pi-two-branch} (Theorem~\ref{thm:pi-general}).
+
+\appendix
+
+\section{Reproducibility, File Inventory, and Lean Audit Summary}\label{app:repro}
+
+All verification scripts, tests, figure generators, and Lean 4.36.0 proofs are publicly archived under the MIT license at:
+\begin{center}
+\texttt{https://github.com/lluiseriksson/vidal-symmetric-concurrence}
+\end{center}
+with code-freeze git commit \texttt{3700072d660ad0edca6f5475f0d07fb516793f01} (followed by the manuscript and checksum commit on \texttt{main}).
+
+\subsection*{Exact Reproduction Commands}
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item Layer 1 (zero-float AST $(0,0,0)$ exact symbolic/rational verification):
+\begin{verbatim}
+python verify/verify_zero_float.py
+\end{verbatim}
+Expected terminal tokens: \texttt{AST\_AUDIT=(0, 0, 0)} and \texttt{ZERO\_FLOAT\_ALL\_PASS}.
+\item Layer 2 (60-digit \texttt{mpmath} high-precision verification):
+\begin{verbatim}
+python verify/hp_check.py
+\end{verbatim}
+Expected terminal token: \texttt{HP\_ALL\_PASS}.
+\item Layer 3 (unit tests and adversarial negative controls):
+\begin{verbatim}
+pytest -v -W error tests/test_suite.py
+\end{verbatim}
+Expected result: \texttt{10 passed} with zero warnings.
+\item Layer 4 (Lean 4.36.0 pure-\texttt{Init} build and axiom audit):
+\begin{verbatim}
+cd lean && lake build && lake env lean VidalConcurrence/AuditAxioms.lean
+\end{verbatim}
+Expected result: \texttt{Build completed successfully (6 jobs)} with warnings treated as errors, and all 21 audited theorems depending only on standard axioms in $\{\mathrm{propext}, \mathrm{Quot.sound}\}$ (zero \texttt{Classical.choice}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}).
+\item Layer 5 (figures, LaTeX-to-code numerical parity, and PDF build):
+\begin{verbatim}
+python figures/make_figures.py && python verify/check_tex_parity.py
+cd paper && pdflatex -interaction=nonstopmode main.tex
+pdflatex -interaction=nonstopmode main.tex
+\end{verbatim}
+\end{enumerate}
+
+\subsection*{Lean 4.36.0 Audited Theorem Inventory}
+The module \texttt{VidalConcurrence.Basic} defines a constructive multivariate \texttt{Int}-polynomial normalizer (\texttt{PExpr.norm}, soundness proved in \texttt{eval\_norm} without \texttt{Classical.choice}) and certifies 21 theorems audited by \texttt{VidalConcurrence/AuditAxioms.lean}:
+{\raggedright\footnotesize
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textit{All-parameter algebraic identities (19 theorems, axioms $\subseteq \{\mathrm{propext}, \mathrm{Quot.sound}\}$):}
+\texttt{cartan\_d3\_entry22}, \texttt{cartan\_d3\_blockP\_trace}, \texttt{cartan\_d3\_det\_PmI\_zero}, \texttt{cartan\_d3\_blockP\_charpoly}, \texttt{cartan\_d2\_charpoly}, \texttt{d3\_sos\_deficit\_identity}, \texttt{d3\_deficit\_nonneg}, \texttt{uhlmann\_d4\_upper\_bound}, \texttt{amgm\_witness\_cleared}, \texttt{vidal\_N\_cancellation\_minus}, \texttt{vidal\_N\_cancellation\_plus}, \texttt{vidal\_N\_cancellation\_linear}, \texttt{pure\_state\_arc\_identity}, \texttt{jordan\_boundary\_uniqueness\_identity}, \texttt{pi\_singlet\_family\_normalization}, \texttt{pi\_singlet\_family\_concurrence\_gap}, \texttt{pi\_werner\_false\_positive}, \texttt{perturbation\_trace\_nonpos}, \texttt{max\_zero\_unclipped}.
+\item \textit{Concrete rational certificates (2 theorems, zero axioms):}
+\texttt{rational\_d3\_trace\_certificate} (Cartan boost $c=5/4, s=3/4$, trace $-13/4 \le -1$) and \texttt{rational\_classV\_constancy\_witness} (Class V filtered $I_3/3$ constancy $\cC_{\bn} = -4/21$ at $\bn = (2/3, 2/3, 1/3)^T$).
+\end{itemize}
+}
+
+\subsection*{Repository File Inventory and SHA-256 Checksums}
+Table~\ref{tab:checksums} records the SHA-256 digests of the core verification, formalization, and manuscript source files.
+
+\begin{table}[ht]
+\centering
+\caption{Core repository file inventory and SHA-256 checksums.}
+\label{tab:checksums}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+File path & SHA-256 digest \\
+\midrule
+\texttt{verify/verify\_zero\_float.py} & \texttt{b7423e372901ca7d8740b68b3f73cbb22edaddfc07058b43f9eed6188fdfd9b2} \\
+\texttt{verify/hp\_check.py} & \texttt{baad62918fc8423a8d3d863fa927a82a30e5ceeed5cde93348b667b1eeca9732} \\
+\texttt{verify/check\_tex\_parity.py} & \texttt{ce852d743d276b3b83304b36db869ec1578c2cdf49f468932270e031e6335484} \\
+\texttt{tests/test\_suite.py} & \texttt{0a3c0c701f341a3003a76f2acc2eda14da5362baa92bb3c8c0eaf793202b6c25} \\
+\texttt{figures/make\_figures.py} & \texttt{bac2b07d074ee4f4bb83e87498cef087e1bcf3a5c800f73fc27136c1f075d84b} \\
+\texttt{lean/VidalConcurrence/Basic.lean} & \texttt{a973378427d4ebde60bfeeff5230cfd517d21b8a1e7520e670db8c111f9a9538} \\
+\texttt{lean/VidalConcurrence/AuditAxioms.lean} & \texttt{6213ad878d170f12049a39971acd4364a17d6b6644bee6bb29e81456bd2eb6fc} \\
+\texttt{paper/main.tex} & (self-referential; recorded in \texttt{SHA256SUMS}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Vidal2006}
+J.~Vidal,
+\textit{Concurrence in collective models},
+Phys.\ Rev.\ A \textbf{73}, 062318 (2006),
+\href{https://arxiv.org/abs/quant-ph/0603108}{arXiv:quant-ph/0603108}.
+
+\bibitem{HillWootters1997}
+S.~Hill and W.~K.~Wootters,
+\textit{Entanglement of a pair of quantum bits},
+Phys.\ Rev.\ Lett.\ \textbf{78}, 5022 (1997).
+
+\bibitem{Wootters1998}
+W.~K.~Wootters,
+\textit{Entanglement of formation of an arbitrary state of two qubits},
+Phys.\ Rev.\ Lett.\ \textbf{80}, 2245 (1998).
+
+\bibitem{Uhlmann2000}
+A.~Uhlmann,
+\textit{Fidelity and concurrence of conjugated states},
+Phys.\ Rev.\ A \textbf{62}, 032307 (2000).
+
+\bibitem{WangMolmer2002}
+X.~Wang and K.~M{\o}lmer,
+\textit{Pairwise entanglement in symmetric multi-qubit systems},
+Eur.\ Phys.\ J.\ D \textbf{18}, 385 (2002).
+
+\bibitem{WangSanders2003}
+X.~Wang and B.~C.~Sanders,
+\textit{Spin squeezing and pairwise entanglement for symmetric multiqubit states},
+Phys.\ Rev.\ A \textbf{68}, 012101 (2003).
+
+\bibitem{Korbicz2005}
+J.~K.~Korbicz, J.~I.~Cirac, and M.~Lewenstein,
+\textit{Spin squeezing inequalities and entanglement of $N$ qubit states},
+Phys.\ Rev.\ Lett.\ \textbf{95}, 120502 (2005).
+
+\bibitem{Korbicz2006}
+J.~K.~Korbicz, O.~G\"uhne, M.~Lewenstein, H.~H\"affner, C.~F.~Roos, and R.~Blatt,
+\textit{Generalized spin-squeezing inequalities in $N$-qubit systems: Theory and experiment},
+Phys.\ Rev.\ A \textbf{74}, 052319 (2006).
+
+\bibitem{GuhneToth2009}
+O.~G\"uhne and G.~T\'oth,
+\textit{Entanglement detection},
+Phys.\ Rep.\ \textbf{474}, 1 (2009),
+\href{https://arxiv.org/abs/0811.2803}{arXiv:0811.2803}.
+
+\bibitem{Toth2009}
+G.~T\'oth, C.~Knapp, O.~G\"uhne, and H.~J.~Briegel,
+\textit{Spin squeezing and entanglement},
+Phys.\ Rev.\ A \textbf{79}, 042334 (2009),
+\href{https://arxiv.org/abs/0806.1048}{arXiv:0806.1048}.
+
+\bibitem{MaWangSunNori2011}
+J.~Ma, X.~Wang, C.~P.~Sun, and F.~Nori,
+\textit{Quantum spin squeezing},
+Phys.\ Rep.\ \textbf{509}, 89 (2011),
+\href{https://arxiv.org/abs/1011.2978}{arXiv:1011.2978}.
+
+\bibitem{Verstraete2001}
+F.~Verstraete, J.~Dehaene, and B.~De~Moor,
+\textit{Local filtering operations on two qubits},
+Phys.\ Rev.\ A \textbf{64}, 010101(R) (2001).
+
+\bibitem{Verstraete2003}
+F.~Verstraete, J.~Dehaene, and B.~De~Moor,
+\textit{Normal forms and entanglement measures for multipartite quantum states},
+Phys.\ Rev.\ A \textbf{68}, 012103 (2003).
+
+\bibitem{HornJohnson2013}
+R.~A.~Horn and C.~R.~Johnson,
+\textit{Matrix Analysis}, 2nd ed.,
+Cambridge University Press, Cambridge (2013).
+
+\end{thebibliography}
+
+\end{document}
