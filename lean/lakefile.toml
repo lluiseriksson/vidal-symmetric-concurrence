@@ -1,0 +1,7 @@
+name = "vidal_concurrence"
+version = "0.1.0"
+defaultTargets = ["VidalConcurrence"]
+
+[[lean_lib]]
+name = "VidalConcurrence"
+moreLeanArgs = ["-DwarningAsError=true"]

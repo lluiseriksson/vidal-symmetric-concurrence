@@ -1,0 +1,23 @@
+import VidalConcurrence.Basic
+
+#print axioms VidalConcurrence.cartan_d3_entry22
+#print axioms VidalConcurrence.cartan_d3_blockP_trace
+#print axioms VidalConcurrence.cartan_d3_det_PmI_zero
+#print axioms VidalConcurrence.cartan_d3_blockP_charpoly
+#print axioms VidalConcurrence.cartan_d2_charpoly
+#print axioms VidalConcurrence.d3_sos_deficit_identity
+#print axioms VidalConcurrence.d3_deficit_nonneg
+#print axioms VidalConcurrence.uhlmann_d4_upper_bound
+#print axioms VidalConcurrence.amgm_witness_cleared
+#print axioms VidalConcurrence.vidal_N_cancellation_minus
+#print axioms VidalConcurrence.vidal_N_cancellation_plus
+#print axioms VidalConcurrence.vidal_N_cancellation_linear
+#print axioms VidalConcurrence.pure_state_arc_identity
+#print axioms VidalConcurrence.jordan_boundary_uniqueness_identity
+#print axioms VidalConcurrence.pi_singlet_family_normalization
+#print axioms VidalConcurrence.pi_singlet_family_concurrence_gap
+#print axioms VidalConcurrence.pi_werner_false_positive
+#print axioms VidalConcurrence.perturbation_trace_nonpos
+#print axioms VidalConcurrence.rational_d3_trace_certificate
+#print axioms VidalConcurrence.rational_classV_constancy_witness
+#print axioms VidalConcurrence.max_zero_unclipped
