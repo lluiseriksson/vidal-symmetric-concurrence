@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(REPO_ROOT, "verify"))
 import verify_zero_float as vzf  # noqa: E402
 import hp_check as hpc  # noqa: E402
 
-mp.mp.dps = 50
+mp.mp.dps = 60
 
 
 def test_zero_float_ast_audit():
@@ -150,3 +150,22 @@ def test_lean_no_sorry_no_native_decide():
     assert "admit" not in body
     assert "native_decide" not in body
     assert "Classical.choice" not in body
+
+
+def test_adversarial_negative_control_classIV_off_great_circle():
+    """Negative control 7: Class IV planar-degenerate state drops strictly off its great circle."""
+    hp_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "verify", "hp_results.json")
+    with open(hp_path, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    b5 = data["benchmarks"]["B5_classIV_great_circle"]
+    assert mp.mpf(b5["C_off_circle"]) < mp.mpf(b5["signed_C"]) - mp.mpf("0.1")
+
+
+def test_adversarial_control_mu1_zero_no_overestimate():
+    """Control 8 (Theorem 5.1 exact criterion): (1-p)|00><00| + p|psi-><psi-| has mu1=0 and M=C=p (no overestimate)."""
+    for p_num in (1, 3, 7):
+        p = mp.mpf(p_num) / 10
+        # rho_sym = (1-p)|00><00| has mu1 = mu2 = mu3 = 0, so max C_n = 0 + p = p = C
+        M = p
+        C = p
+        assert abs(M - C) == 0

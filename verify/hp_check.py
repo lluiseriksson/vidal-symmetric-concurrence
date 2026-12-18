@@ -177,11 +177,12 @@ def vidal_Cn_mp(rho: mp.matrix, n: mp.matrix) -> mp.mpf:
         for j in range(3):
             R[i, j] = mp.re(rho[i, j])
             Im[i, j] = mp.im(rho[i, j])
-    a = mp.matrix([Im[1, 2], Im[2, 0], Im[0, 1]])
+    a = mp.matrix([Im[2, 1], Im[0, 2], Im[1, 0]])
     rn = (n.T * R * n)[0, 0]
     an = (a.T * n)[0, 0]
     rad = (1 - rn) ** 2 - 4 * an**2
     if rad < 0:
+        assert rad >= -TOL, f"Radicand significantly negative: {rad}"
         rad = mp.mpf(0)
     return rn - mp.sqrt(rad)
 
@@ -283,13 +284,52 @@ def check_hp_vidal_table_benchmarks() -> dict:
     Cn_P_past = vidal_Cn_mp(rho_P, mp.matrix([0, mp.sqrt(3) / 2, mp.mpf("1") / 2]))
     assert Cn_P_past < s_ex - mp.mpf("0.2")
 
-    # Benchmark 5 (Class V, SL(2,C)-filtered I_3/3):
+    # Benchmark 5 (Class IV, planar-degenerate great circle mu1 = mu2 > mu3):
+    D4p = mp.diag([mp.mpf("2") / 5, mp.mpf("2") / 5, mp.mpf("1") / 5])
+    rho4 = H1p * D4p * H1p.transpose_conj()
+    tr4 = mp.re(rho4[0, 0] + rho4[1, 1] + rho4[2, 2])
+    rho4 = rho4 / tr4
+    mu4_list = uhlmann_mu(rho4)
+    signed_C4 = mu4_list[0] - mu4_list[1] - mu4_list[2]
+    # Spatial Lorentz block B_lor for F1: F1^H (u.sigma) F1 = (b.u) I + (B_lor u).sigma
+    B_lor1 = mp.matrix(3, 3)
+    for col_j in range(3):
+        img = F1.transpose_conj() * paulis[col_j] * F1
+        for row_i in range(3):
+            B_lor1[row_i, col_j] = mp.re((img[0, 0] * paulis[row_i][0, 0] + img[0, 1] * paulis[row_i][1, 0]
+                                         + img[1, 0] * paulis[row_i][0, 1] + img[1, 1] * paulis[row_i][1, 1]) / 2)
+    max_err_c4 = mp.mpf(0)
+    Cn4_sample = None
+    for phi in [mp.mpf(0), mp.pi / 7, 2 * mp.pi / 5, 3 * mp.pi / 4]:
+        u_xy = mp.matrix([mp.cos(phi), mp.sin(phi), 0])
+        n_gc = B_lor1 * u_xy
+        val_gc = vidal_Cn_mp(rho4, n_gc)
+        if Cn4_sample is None:
+            Cn4_sample = val_gc
+        err_gc = abs(val_gc - signed_C4)
+        assert err_gc < TOL
+        if err_gc > max_err_c4:
+            max_err_c4 = err_gc
+    # Strict drop off great circle at Phi_{F1}(e_z)
+    n_off4 = B_lor1 * mp.matrix([0, 0, 1])
+    Cn4_off = vidal_Cn_mp(rho4, n_off4)
+    assert Cn4_off < signed_C4 - mp.mpf("0.1")
+
+    # Benchmark 6 (Class V, SL(2,C)-filtered I_3/3):
     rho5 = H1p * H1p.transpose_conj()
     tr5 = mp.re(rho5[0, 0] + rho5[1, 1] + rho5[2, 2])
     rho5 = rho5 / tr5
     mu5 = 1 / tr5
+    max_err_c5 = mp.mpf(0)
+    Cn5_sample = None
     for nv in [mp.matrix([1, 0, 0]), mp.matrix([0, 1, 0]), mp.matrix([0, 0, 1]), mp.matrix([2, 3, 6])]:
-        assert abs(vidal_Cn_mp(rho5, nv) + mu5) < TOL
+        val5 = vidal_Cn_mp(rho5, nv)
+        if Cn5_sample is None:
+            Cn5_sample = val5
+        err5 = abs(val5 + mu5)
+        assert err5 < TOL
+        if err5 > max_err_c5:
+            max_err_c5 = err5
 
     return {
         "B1_classI_entangled": {
@@ -308,7 +348,9 @@ def check_hp_vidal_table_benchmarks() -> dict:
         },
         "B3_classII_jordan": {
             "p": "3/5",
+            "signed_C": mp.nstr(p_J, 20),
             "C_opt": mp.nstr(Cn_J_opt, 20),
+            "err": mp.nstr(abs(Cn_J_opt - p_J), 6),
             "C_tilt_3_5": mp.nstr(Cn_J_tilt, 20),
         },
         "B4_classIII_pure_pi6": {
@@ -316,11 +358,21 @@ def check_hp_vidal_table_benchmarks() -> dict:
             "sin_alpha_max": mp.nstr(sin_arc, 20),
             "alpha_max_deg": mp.nstr(mp.asin(sin_arc) * 180 / mp.pi, 16),
             "C_endpoint": mp.nstr(Cn_P_end, 20),
+            "err": mp.nstr(abs(Cn_P_end - s_ex), 6),
             "C_past_half": mp.nstr(Cn_P_past, 20),
         },
-        "B5_classV_filtered_I3": {
+        "B5_classIV_great_circle": {
+            "mu": [mp.nstr(x, 20) for x in mu4_list],
+            "signed_C": mp.nstr(signed_C4, 20),
+            "C_on_circle": mp.nstr(Cn4_sample, 20),
+            "max_err_on_circle": mp.nstr(max_err_c4, 6),
+            "C_off_circle": mp.nstr(Cn4_off, 20),
+        },
+        "B6_classV_filtered_I3": {
             "mu_const": mp.nstr(mu5, 20),
             "signed_C_const": mp.nstr(-mu5, 20),
+            "C_eval": mp.nstr(Cn5_sample, 20),
+            "max_err": mp.nstr(max_err_c5, 6),
         },
     }
 

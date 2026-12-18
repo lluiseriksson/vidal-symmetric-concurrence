@@ -108,7 +108,17 @@ def check_c01_cartesian_and_witness() -> dict:
     assert sp.simplify(N * (N - 2) + 4 * Sn2 - N * (N - 1) * (1 + s2_exp)) == 0
     assert sp.simplify(4 * (N - 1) * Sn1 - 2 * N * (N - 1) * s1_exp) == 0
 
-    return {"status": "PASS", "checks": 6}
+    # 7. Exact axial-vector / Bloch-vector sign convention: 2*a_l = Tr(rho (sigma_l x I_2))
+    # where A = Im(rho_cart) satisfies A_{jk} = -eps_{jkl} a_l, i.e., a = (A_{32}, A_{13}, A_{21})^T
+    r11, r22, r33, r12, r13, r23, ax, ay, az = sp.symbols("r11 r22 r33 r12 r13 r23 ax ay az", real=True)
+    R_sym = sp.Matrix([[r11, r12, r13], [r12, r22, r23], [r13, r23, r33]])
+    A_sym = sp.Matrix([[0, -az, ay], [az, 0, -ax], [-ay, ax, 0]])
+    rho_gen = U_cart * (R_sym + sp.I * A_sym) * U_cart.H
+    for comp, pauli_mat in zip((ax, ay, az), (sx, sy, sz)):
+        bloch_comp = sp.simplify(sp.trace(rho_gen * sp.kronecker_product(pauli_mat, sp.eye(2))))
+        assert sp.simplify(bloch_comp - 2 * comp) == 0
+
+    return {"status": "PASS", "checks": 7}
 
 
 def check_c02_cartan_d3_and_deficit() -> dict:
@@ -168,7 +178,21 @@ def check_c02_cartan_d3_and_deficit() -> dict:
     cp2 = sp.expand((lam * sp.eye(2) - M2).det().subs({c**2: 1 + s**2, st**2: 1 - ct**2}))
     assert sp.simplify(cp2 - (lam**2 - 1)) == 0
 
-    return {"status": "PASS", "checks": 8}
+    # 9. Rational Remark 2.1 counterexample: c=5/3, s=4/3, x=(3/5, 0, 4/5)
+    c_r, s_r = sp.Rational(5, 3), sp.Rational(4, 3)
+    B_r = sp.Matrix([[c_r, sp.I * s_r, 0], [-sp.I * s_r, c_r, 0], [0, 0, 1]])
+    x_r = sp.Matrix([sp.Rational(3, 5), 0, sp.Rational(4, 5)])
+    Jx_r = 2 * x_r * x_r.T - sp.eye(3)
+    H_r = sp.simplify(B_r.H * Jx_r * B_r)
+    lam_r = sp.symbols("lam_r")
+    cp_r = sp.expand(H_r.charpoly(lam_r).as_expr())
+    exp_cp_r = sp.expand((lam_r - 1) * (225 * lam_r**2 + 1474 * lam_r + 225) / 225)
+    assert sp.simplify(cp_r - exp_cp_r) == 0
+    q_poly = lambda v: 225 * v**2 + 1474 * v + 225
+    assert q_poly(sp.Rational(-1, 2)) < 0 and q_poly(0) > 0
+    assert 2 * s_r**2 * (sp.Rational(4, 5)) ** 2 == sp.Rational(512, 225)
+
+    return {"status": "PASS", "checks": 9}
 
 
 def rational_cayley_ortho(D: int, seed_entries: list[tuple[int, int, Fraction]]) -> sp.Matrix:
@@ -301,7 +325,7 @@ def check_c04_optimal_axis_classes() -> dict:
     mu_mm = sp.Rational(1, 1) / tr_mm  # since H_mm D H_mm^H = rho_mm with D = (1/tr_mm) I_3
     R_mm = rho_mm.applyfunc(sp.re)
     Im_mm = rho_mm.applyfunc(sp.im)
-    a_mm = sp.Matrix([Im_mm[1, 2], Im_mm[2, 0], Im_mm[0, 1]])
+    a_mm = sp.Matrix([Im_mm[2, 1], Im_mm[0, 2], Im_mm[1, 0]])
     # Check 6 distinct exact rational unit vectors on S^2!
     unit_vecs = [
         sp.Matrix([1, 0, 0]),
@@ -331,18 +355,65 @@ def check_c04_optimal_axis_classes() -> dict:
     # Since H_mm is boost in (0,1)-plane, it fixes e_z, so n* = e_z!
     R_c1 = rho_c1.applyfunc(sp.re)
     Im_c1 = rho_c1.applyfunc(sp.im)
-    a_c1 = sp.Matrix([Im_c1[1, 2], Im_c1[2, 0], Im_c1[0, 1]])
+    a_c1 = sp.Matrix([Im_c1[2, 1], Im_c1[0, 2], Im_c1[1, 0]])
     nz_vec = sp.Matrix([0, 0, 1])
     rn = (nz_vec.T * R_c1 * nz_vec)[0, 0]
     an = (a_c1.T * nz_vec)[0, 0]
     cn_c1 = sp.simplify(rn - sp.sqrt((1 - rn) ** 2 - 4 * an**2))
     assert sp.simplify(cn_c1 - C_c1_exact) == 0
 
+    # Class IV (Planar-degenerate great circle): exact rational filter F0 in SL(2, Q)
+    F0_c4 = sp.Matrix([[sp.Rational(2, 1), sp.Rational(1, 2)], [sp.Rational(1, 1), sp.Rational(3, 4)]])
+    assert sp.simplify(F0_c4.det() - 1) == 0
+    sx_c4 = sp.Matrix([[0, 1], [1, 0]])
+    sy_c4 = sp.Matrix([[0, -sp.I], [sp.I, 0]])
+    sz_c4 = sp.Matrix([[1, 0], [0, -1]])
+    paulis_c4 = [sx_c4, sy_c4, sz_c4]
+    G0_c4 = sp.Matrix(3, 3, lambda a, b: sp.simplify(sp.trace(paulis_c4[a] * F0_c4 * paulis_c4[b] * F0_c4.inv()) / 2))
+    assert sp.simplify(G0_c4.T * G0_c4 - sp.eye(3)) == sp.zeros(3, 3)
+    H_c4 = sp.simplify(G0_c4.T)
+    D_c4 = sp.diag(sp.Rational(2, 5), sp.Rational(2, 5), sp.Rational(1, 5))
+    rho_c4 = sp.simplify(H_c4 * D_c4 * H_c4.H)
+    tr_c4 = sp.simplify(rho_c4.trace())
+    rho_c4 = sp.simplify(rho_c4 / tr_c4)
+    signed_c4 = -sp.Rational(1, 5) / tr_c4
+    # Spatial Lorentz block B_lor and time row b_lor: F0^H (u.sigma) F0 = (b_lor.u) I_2 + (B_lor u).sigma
+    B_lor = sp.zeros(3, 3)
+    b_lor = sp.zeros(3, 1)
+    for j in range(3):
+        img = sp.simplify(F0_c4.H * paulis_c4[j] * F0_c4)
+        b_lor[j, 0] = sp.simplify(sp.trace(img) / 2)
+        for i in range(3):
+            B_lor[i, j] = sp.simplify(sp.trace(img * paulis_c4[i]) / 2)
+    assert sp.simplify(B_lor.T * B_lor - (sp.eye(3) + b_lor * b_lor.T)) == sp.zeros(3, 3)
+    # Symbolic verification across ENTIRE great circle Phi_{F0}(S^1_{xy}) via rational parameterization
+    R_c4 = rho_c4.applyfunc(sp.re)
+    Im_c4 = rho_c4.applyfunc(sp.im)
+    a_c4 = sp.Matrix([Im_c4[2, 1], Im_c4[0, 2], Im_c4[1, 0]])
+    m_param = sp.symbols("m_param", real=True)
+    u_circ = sp.Matrix([1 - m_param**2, 2 * m_param, 0])
+    v_circ = sp.simplify(B_lor * u_circ)
+    vv = sp.simplify((v_circ.T * v_circ)[0, 0])
+    vRv = sp.simplify((v_circ.T * R_c4 * v_circ)[0, 0])
+    av = sp.simplify((a_c4.T * v_circ)[0, 0])
+    lhs_c4 = sp.expand((vv - vRv) ** 2 - 4 * vv * av**2)
+    rhs_c4 = sp.expand((vRv - signed_c4 * vv) ** 2)
+    assert sp.simplify(lhs_c4 - rhs_c4) == 0
+    for m_val in (0, 1, -2):
+        assert (vRv - signed_c4 * vv).subs(m_param, m_val) > 0
+    # Strict drop off the great circle at u = e_z
+    v_off = sp.simplify(B_lor * sp.Matrix([0, 0, 1]))
+    vv_off = (v_off.T * v_off)[0, 0]
+    vRv_off = (v_off.T * R_c4 * v_off)[0, 0]
+    av_off = (a_c4.T * v_off)[0, 0]
+    assert sp.simplify(((vv_off - vRv_off) ** 2 - 4 * vv_off * av_off**2) - (vRv_off - signed_c4 * vv_off) ** 2) > 0
+
     return {
         "status": "PASS",
         "class_V_const_mu": str(mu_mm),
         "class_I_exact_C": str(C_c1_exact),
-        "checks": 6,
+        "class_IV_exact_signed": str(signed_c4),
+        "checks": 7,
     }
 
 
